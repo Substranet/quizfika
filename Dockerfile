@@ -7,13 +7,13 @@ COPY alembic.ini /app/
 COPY migrations/ /app/migrations/
 COPY pyproject.toml uv.lock /app/
 
-RUN --mount=type=cache,id=uv-cache-1,target=/root/.cache/uv \
+RUN --mount=type=cache,id=s/quizfika-uv-cache-1,target=/root/.cache/uv \
     uv sync --locked --no-install-project
 
 
 COPY classquiz/ /app/classquiz/
 
-RUN --mount=type=cache,id=uv-cache-2,target=/root/.cache/uv \
+RUN --mount=type=cache,id=s/quizfika-uv-cache-2,target=/root/.cache/uv \
     uv sync --locked
 
 
