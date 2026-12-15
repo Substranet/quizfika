@@ -19,6 +19,7 @@ export function toPublicUser(user: User): PublicUser {
     name: user.name,
     email: user.email,
     isGuest: user.isGuest,
+    needsTerms: !user.isGuest && user.termsAcceptedAt == null,
   };
 }
 

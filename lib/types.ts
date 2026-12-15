@@ -17,6 +17,7 @@ export type PublicUser = {
   name: string;
   email: string | null;
   isGuest: boolean;
+  needsTerms: boolean;
 };
 
 export type PlayQuestion = {

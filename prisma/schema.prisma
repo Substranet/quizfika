@@ -15,9 +15,14 @@ model User {
   email        String?       @unique
   passwordHash String?
   name         String
-  isGuest      Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  sessions     Session[]
+  isGuest        Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  ageConfirmedAt DateTime?
+  termsAcceptedAt DateTime?
+  termsVersion   String?
+  privacyAckAt   DateTime?
+  privacyVersion String?
+  sessions       Session[]
   attempts     QuizAttempt[]
   quizzes      Quiz[]
   hostedRooms  Room[]

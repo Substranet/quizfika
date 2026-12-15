@@ -7,9 +7,10 @@ import { Alert } from "@/components/alert";
 import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import { errorText } from "@/lib/messages";
+import { safeNextPath } from "@/lib/safe-next";
 import type { PublicUser } from "@/lib/types";
 
-export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
+export function AuthForm({ mode, nextPath = "/" }: { mode: "signin" | "signup"; nextPath?: string }) {
   const { messages: t, refreshUser } = useApp();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -47,7 +48,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
         body: JSON.stringify(signUp ? { name, email, password } : { email, password }),
       });
       await refreshUser();
-      router.push(signUp ? "/history" : "/");
+      router.push(safeNextPath(nextPath, signUp ? "/live/quiz/ny" : "/"));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.code : "REQUEST_FAILED");
       setBusy(false);
