@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResultsView } from "@/components/results-view";
+import { pageTitle } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Results" };
+export const metadata: Metadata = { title: pageTitle("Resultat", "Results") };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (

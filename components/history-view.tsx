@@ -59,11 +59,11 @@ export function HistoryView() {
   if (!data) return null;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-serif text-4xl text-ink sm:text-5xl">{t.history}</h1>
       <p className="mt-2 text-muted">
         {data.user.name}
-        {data.user.isGuest ? ` · ${t.guest}` : ""}
+        {data.user.isGuest && data.user.name !== t.guest ? ` · ${t.guest}` : ""}
       </p>
       {data.user.isGuest ? (
         <p className="mt-4 rounded-3xl border border-line bg-foam px-4 py-3 text-sm">

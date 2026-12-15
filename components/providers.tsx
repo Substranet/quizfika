@@ -11,17 +11,19 @@ import {
 } from "react";
 import { api } from "@/lib/client-api";
 import { en, sv, type Messages } from "@/lib/messages";
+import type { SiteLocale } from "@/lib/site";
+import { playTick } from "@/lib/sounds";
 import type { PublicUser } from "@/lib/types";
 
-type Locale = "en" | "sv";
 type Theme = "light" | "dark";
 
 type AppContextValue = {
-  locale: Locale;
+  locale: SiteLocale;
   messages: Messages;
-  setLocale: (locale: Locale) => void;
   theme: Theme;
   toggleTheme: () => void;
+  soundOn: boolean;
+  toggleSound: () => void;
   user: PublicUser | null;
   authReady: boolean;
   refreshUser: () => Promise<void>;
@@ -47,17 +49,41 @@ function writeCookie(name: string, value: string) {
   document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 }
 
+const SOUND_EVENT = "quizfika-sound-change";
+
+function subscribeSound(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(SOUND_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(SOUND_EVENT, onStoreChange);
+  };
+}
+
+function readSound(): boolean {
+  try {
+    return window.localStorage.getItem("quizfika-sound") === "on";
+  } catch {
+    return false;
+  }
+}
+
+function serverSound(): boolean {
+  return false;
+}
+
 export function Providers({
   initialLocale,
   children,
 }: {
-  initialLocale: Locale;
+  initialLocale: SiteLocale;
   children: React.ReactNode;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const locale = initialLocale;
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
   const [user, setUser] = useState<PublicUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const soundOn = useSyncExternalStore(subscribeSound, readSound, serverSound);
 
   const refreshUser = useCallback(async () => {
     const data = await api<{ user: PublicUser | null }>("/api/auth/me");
@@ -85,13 +111,6 @@ export function Providers({
     };
   }, []);
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    writeCookie("quizfika-locale", next);
-    window.localStorage.setItem("quizfika-locale", next);
-    document.documentElement.lang = next;
-  }, []);
-
   const toggleTheme = useCallback(() => {
     const next: Theme = readTheme() === "dark" ? "light" : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
@@ -99,18 +118,30 @@ export function Providers({
     window.localStorage.setItem("quizfika-theme", next);
   }, []);
 
+  const toggleSound = useCallback(() => {
+    const next = !readSound();
+    try {
+      window.localStorage.setItem("quizfika-sound", next ? "on" : "off");
+    } catch {
+      /* ignore private-mode storage failures */
+    }
+    if (next) playTick();
+    window.dispatchEvent(new Event(SOUND_EVENT));
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       locale,
       messages: locale === "sv" ? sv : en,
-      setLocale,
       theme,
       toggleTheme,
+      soundOn,
+      toggleSound,
       user,
       authReady,
       refreshUser,
     }),
-    [locale, setLocale, theme, toggleTheme, user, authReady, refreshUser],
+    [locale, theme, toggleTheme, soundOn, toggleSound, user, authReady, refreshUser],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

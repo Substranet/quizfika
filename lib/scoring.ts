@@ -65,6 +65,15 @@ export function gradeChoice(input: {
   };
 }
 
+export function trailingStreak(flags: boolean[]): number {
+  let streak = 0;
+  for (let index = flags.length - 1; index >= 0; index -= 1) {
+    if (!flags[index]) break;
+    streak += 1;
+  }
+  return streak;
+}
+
 export function summarize(
   answers: Array<{ isCorrect: boolean; points: number; elapsedMs: number }>,
 ): { score: number; correctCount: number; totalTimeMs: number } {

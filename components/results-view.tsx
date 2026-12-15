@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/alert";
 import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import { formatDuration } from "@/lib/format";
-import { errorText, fill } from "@/lib/messages";
+import { Confetti } from "@/components/confetti";
+import { MarqueeFrame } from "@/components/show/marquee-frame";
+import { Scoreboard } from "@/components/show/scoreboard";
+import { CATEGORY_STYLE } from "@/lib/categories";
+import { errorText, fill, ratingTitle } from "@/lib/messages";
+import { playApplause, playFanfare } from "@/lib/sounds";
 import type { PlayState, QuizResult } from "@/lib/types";
 
 export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { messages: t, user } = useApp();
+  const { messages: t, user, soundOn } = useApp();
+  const celebrated = useRef<string | null>(null);
   const [snapshot, setSnapshot] = useState<{
     id: string;
     result: QuizResult | null;
@@ -43,6 +49,14 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
       ignore = true;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!result || !soundOn) return;
+    if (celebrated.current === result.attemptId) return;
+    celebrated.current = result.attemptId;
+    playFanfare();
+    if (result.correctCount >= 5) playApplause();
+  }, [result, soundOn]);
 
   async function playAgain() {
     if (!result || busy) return;
@@ -77,20 +91,26 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const ratio = result.total === 0 ? 0 : result.correctCount / result.total;
-  const headline = ratio === 1 ? t.perfect : ratio >= 0.8 ? t.strong : ratio >= 0.5 ? t.decent : t.nextCup;
+  const headline = ratingTitle(t, result.correctCount);
+  const style = CATEGORY_STYLE[result.category];
+  const celebrate = result.correctCount >= 5;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <section className="rounded-[2rem] border border-line bg-elev p-6 shadow-[var(--shadow)] sm:p-8">
-        <p className="text-sm font-bold uppercase tracking-wide text-muted">
+      <section className={`relative ${style.className}`}>
+        <MarqueeFrame>
+          <div className="relative px-5 py-6 sm:px-8 sm:py-8">
+        <Confetti burst={celebrate} />
+        <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
+          <span aria-hidden="true">{style.emoji} </span>
           {t.categories[result.category]} · {t.difficulties[result.difficulty]}
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-ink">{t.results}</h1>
-        <p className="mt-2 text-lg text-muted">{headline}</p>
+        <h1 className="mt-2 font-serif text-4xl uppercase text-ink sm:text-6xl">{headline}</h1>
+        <p className="mt-2 text-lg text-muted">{t.results}</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
           <div>
             <p className="text-sm font-semibold text-muted">{t.score}</p>
-            <p className="font-serif text-6xl leading-none text-ink">{result.score}</p>
+            <Scoreboard value={result.score} label={t.score} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <p className="rounded-2xl bg-foam px-4 py-3">
@@ -139,6 +159,8 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
             {t.seeBoard}
           </Link>
         </div>
+          </div>
+        </MarqueeFrame>
       </section>
 
       <h2 className="mt-8 font-serif text-3xl">{t.review}</h2>

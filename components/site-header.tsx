@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CupMark, MoonMark, SunMark } from "@/components/icons";
+import { MoonMark, SpeakerMark, SunMark } from "@/components/icons";
 import { useApp } from "@/components/providers";
+import { MarqueeFrame } from "@/components/show/marquee-frame";
+import { ShowWordmark } from "@/components/show/wordmark";
 import { api } from "@/lib/client-api";
 
 const links = [
@@ -13,7 +15,7 @@ const links = [
 ];
 
 export function SiteHeader() {
-  const { messages: t, locale, setLocale, theme, toggleTheme, user, refreshUser } = useApp();
+  const { messages: t, theme, toggleTheme, soundOn, toggleSound, user, refreshUser } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -34,10 +36,11 @@ export function SiteHeader() {
       >
         {t.skip}
       </a>
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
-          <CupMark className="h-10 w-10 text-deep" />
-          Quizfika
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
+        <Link href="/" className="rounded-full">
+          <MarqueeFrame compact>
+            <ShowWordmark className="px-2 text-2xl" />
+          </MarqueeFrame>
         </Link>
         <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label={t.home}>
           {links.map((link) => (
@@ -54,24 +57,15 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <div className="flex rounded-full border border-line bg-elev p-0.5" role="group" aria-label={t.language}>
-            <button
-              type="button"
-              aria-pressed={locale === "en"}
-              onClick={() => setLocale("en")}
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${locale === "en" ? "bg-deep text-bg" : "text-muted"}`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              aria-pressed={locale === "sv"}
-              onClick={() => setLocale("sv")}
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${locale === "sv" ? "bg-deep text-bg" : "text-muted"}`}
-            >
-              SV
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? t.soundOff : t.soundOn}
+            className="grid h-10 w-10 place-items-center rounded-full border border-line bg-elev"
+          >
+            <SpeakerMark className="h-5 w-5" muted={!soundOn} />
+          </button>
           <button
             type="button"
             onClick={toggleTheme}

@@ -67,7 +67,7 @@ export const en = {
   timeLeft: "Time left",
   timesUp: "Time is up",
   seconds: "seconds",
-  keyboardHint: "Keys 1–4 choose an answer.",
+  keyboardHint: "Keys A–D or 1–4 choose an answer.",
   answers: "Answer choices",
   submitting: "Sending your answer…",
   loadingQuestion: "Loading the question…",
@@ -134,6 +134,23 @@ export const en = {
   timedMode: "Timed",
   relaxedMode: "Relaxed",
   best: "Best",
+  defaultNickname: "Guest",
+  soundOn: "Turn sound on",
+  soundOff: "Turn sound off",
+  streak: "{count} in a row",
+  combo: "Combo!",
+  hotStreak: "Hot streak!",
+  correctBang: "Yes!",
+  incorrectBang: "Not quite",
+  timesUpTitle: "Time is up",
+  nextQuestion: "Next question",
+  pointsFloat: "+{points}",
+  rate10: "Cinnamon-bun champion",
+  rate9: "Semla legend",
+  rateHigh: "Princess-cake pro",
+  rateMid: "Cardamom regular",
+  rateFair: "One more sip",
+  rateLow: "The dough needs to rise",
   errors: {
     INVALID_INPUT: "Check the fields and try again.",
     INVALID_NICKNAME: "Use 2–24 letters or numbers, without odd symbols.",
@@ -154,16 +171,16 @@ export const en = {
 export type Messages = typeof en;
 
 export const sv: Messages = {
-  kicker: "Fikadags",
-  heroTitle: "En kopp. Tio frågor.",
+  kicker: "Dags för fika",
+  heroTitle: "Tio frågor. En varm kopp.",
   heroBody:
-    "Välj kategori och svårighet, och starta. Allmänbildning, vetenskap, historia, sport eller nöje.",
+    "Välj kategori, sätt svårigheten och kör. Svenska frågor om Sverige, Norden och världen, med svit, poäng och en topplista innan kaffet kallnar.",
   tenQuestions: "10 frågor",
   fourChoices: "4 svar",
   serverScored: "Poäng på servern",
-  offlineReady: "Fungerar om fråge-API:t är nere",
-  startQuiz: "Starta quiz",
-  starting: "Brygger frågor…",
+  offlineReady: "Svenska frågor",
+  startQuiz: "Sätt igång",
+  starting: "Häller upp frågor…",
   category: "Kategori",
   difficulty: "Svårighetsgrad",
   categories: {
@@ -223,7 +240,7 @@ export const sv: Messages = {
   timeLeft: "Tid kvar",
   timesUp: "Tiden är slut",
   seconds: "sekunder",
-  keyboardHint: "Tangenterna 1–4 väljer ett svar.",
+  keyboardHint: "Tangenterna A–D eller 1–4 väljer ett svar.",
   answers: "Svarsalternativ",
   submitting: "Skickar svaret…",
   loadingQuestion: "Laddar frågan…",
@@ -241,15 +258,15 @@ export const sv: Messages = {
   seeBoard: "Visa topplistan",
   savedGuest: "Sparat på topplistan som {name}.",
   savedUser: "Sparat på ditt konto och på topplistan.",
-  perfect: "Perfekt bryggning.",
+  perfect: "Kanelbullemästare.",
   strong: "En stark kopp.",
   decent: "En bra paus.",
   nextCup: "Nästa kopp blir bättre.",
   questionsFrom: "Frågor från",
   sources: {
     opentdb: "Open Trivia DB",
-    local: "den lokala frågebanken",
-    mixed: "Open Trivia DB och den lokala banken",
+    local: "Quizfikas frågebank",
+    mixed: "Open Trivia DB och Quizfikas frågebank",
   },
   rank: "Plats",
   player: "Spelare",
@@ -278,10 +295,10 @@ export const sv: Messages = {
   scoringBody:
     "Lätt ger 100 poäng, medel 150 och svår 200 per rätt svar. Med timern på kan ett snabbt rätt svar ge upp till 50, 75 eller 100 extra poäng. Servern kontrollerar varje svar.",
   footer:
-    "Frågorna kommer från Open Trivia Database när tjänsten svarar, och från Quizfikas egen bank när den inte gör det.",
+    "Frågorna är skrivna på svenska för Quizfika. Sverige, Norden och världen, med svar som står sig.",
   attribution: "Open Trivia Database",
   backHome: "Tillbaka hem",
-  pageNotFound: "That page is not on the tray.",
+  pageNotFound: "Den sidan finns inte på brickan.",
   pageNotFoundSv: "Den sidan finns inte på brickan.",
   errorTitle: "Något gick snett",
   retry: "Försök igen",
@@ -291,6 +308,23 @@ export const sv: Messages = {
   timedMode: "Med tid",
   relaxedMode: "Utan tid",
   best: "Bästa",
+  defaultNickname: "Gäst",
+  soundOn: "Slå på ljud",
+  soundOff: "Stäng av ljud",
+  streak: "{count} rätt i rad",
+  combo: "Combo!",
+  hotStreak: "Het svit!",
+  correctBang: "Rätt!",
+  incorrectBang: "Inte riktigt",
+  timesUpTitle: "Tiden rann ut",
+  nextQuestion: "Nästa fråga",
+  pointsFloat: "+{points}",
+  rate10: "Kanelbullemästare",
+  rate9: "Semmellegend",
+  rateHigh: "Prinsessbakelseproffs",
+  rateMid: "Kardemummavän",
+  rateFair: "En klunk till",
+  rateLow: "Degen behöver jäsa",
   errors: {
     INVALID_INPUT: "Kolla fälten och försök igen.",
     INVALID_NICKNAME: "Använd 2–24 bokstäver eller siffror, utan konstiga symboler.",
@@ -307,6 +341,15 @@ export const sv: Messages = {
     REQUEST_FAILED: "Något gick snett. Försök igen.",
   },
 };
+
+export function ratingTitle(messages: Messages, correct: number): string {
+  if (correct >= 10) return messages.rate10;
+  if (correct === 9) return messages.rate9;
+  if (correct >= 7) return messages.rateHigh;
+  if (correct >= 5) return messages.rateMid;
+  if (correct >= 3) return messages.rateFair;
+  return messages.rateLow;
+}
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ""));

@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { en, sv } from "@/lib/messages";
+import { siteLocale } from "@/lib/site";
 
 export default function NotFound() {
+  const t = siteLocale() === "sv" ? sv : en;
   return (
     <div className="mx-auto max-w-lg px-4 py-20 text-center">
-      <h1 className="font-serif text-4xl">That page is not on the tray.</h1>
-      <p className="mt-3 text-lg text-muted">Den sidan finns inte på brickan.</p>
+      <p className="text-4xl" aria-hidden="true">
+        🥐
+      </p>
+      <h1 className="mt-3 font-serif text-4xl">{t.pageNotFound}</h1>
       <Link href="/" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-deep px-5 font-bold text-bg">
-        Quizfika
+        {t.backHome}
       </Link>
     </div>
   );

@@ -7,6 +7,7 @@ import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import { formatDuration, formatWhen } from "@/lib/format";
 import { errorText } from "@/lib/messages";
+import { Podium } from "@/components/show/podium";
 import { CATEGORIES, DIFFICULTIES, isCategory, isDifficulty, type LeaderboardRow } from "@/lib/types";
 
 export function LeaderboardView() {
@@ -57,7 +58,7 @@ export function LeaderboardView() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-serif text-4xl text-ink sm:text-5xl">{t.leaderboard}</h1>
       <div className="mt-6 grid gap-4">
         <FilterRow
@@ -93,15 +94,27 @@ export function LeaderboardView() {
       ) : null}
       {rows.length > 0 ? (
         <>
+          <Podium
+            label={t.leaderboard}
+            entries={rows.slice(0, 3).map((row) => ({
+              id: `${row.rank}-${row.name}-${row.completedAt}`,
+              rank: row.rank,
+              name: `${row.name}${row.isYou ? ` (${t.you})` : ""}`,
+              score: row.score,
+              detail: `${t.categories[row.category]} · ${t.difficulties[row.difficulty]}`,
+              highlight: row.isYou,
+            }))}
+          />
+          {rows.length > 3 ? (
           <ul className="mt-6 grid gap-3 md:hidden">
-            {rows.map((row) => (
+            {rows.slice(3).map((row) => (
               <li
                 key={`${row.rank}-${row.name}-${row.completedAt}`}
                 className={`rounded-3xl border border-line p-4 ${row.isYou ? "bg-foam" : "bg-elev"}`}
               >
                 <p className="text-sm font-bold text-muted">#{row.rank}</p>
                 <p className="text-lg font-bold">
-                  {row.name} {row.isYou ? `(${t.you})` : ""} {row.isGuest ? `· ${t.guest}` : ""}
+                  {row.name} {row.isYou ? `(${t.you})` : ""} {row.isGuest && row.name !== t.guest ? `· ${t.guest}` : ""}
                 </p>
                 <p className="mt-1 font-serif text-3xl">{row.score}</p>
                 <p className="text-sm text-muted">
@@ -111,7 +124,9 @@ export function LeaderboardView() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-elev md:block">
+          ) : null}
+          {rows.length > 3 ? (
+          <div className="show-panel mt-6 hidden overflow-x-auto md:block">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <caption className="sr-only">{t.leaderboard}</caption>
               <thead className="text-muted">
@@ -126,13 +141,13 @@ export function LeaderboardView() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {rows.slice(3).map((row) => (
                   <tr key={`${row.rank}-${row.name}-${row.completedAt}`} className={row.isYou ? "bg-foam" : undefined}>
                     <td className="px-4 py-3 font-bold">{row.rank}</td>
                     <td className="px-4 py-3">
                       {row.name}
                       {row.isYou ? ` (${t.you})` : ""}
-                      {row.isGuest ? ` · ${t.guest}` : ""}
+                      {row.isGuest && row.name !== t.guest ? ` · ${t.guest}` : ""}
                     </td>
                     <td className="px-4 py-3">
                       {t.categories[row.category]} · {t.difficulties[row.difficulty]}
@@ -146,6 +161,7 @@ export function LeaderboardView() {
               </tbody>
             </table>
           </div>
+          ) : null}
         </>
       ) : null}
     </div>

@@ -2,6 +2,7 @@ import { decode } from "html-entities";
 import { isUsableQuestion, selectLocalQuestions, type NormalizedQuestion } from "@/lib/questions";
 import { QUESTION_COUNT } from "@/lib/scoring";
 import { shuffle } from "@/lib/shuffle";
+import { siteLocale, type SiteLocale } from "@/lib/site";
 import type { Category, Difficulty, QuizSource } from "@/lib/types";
 
 const OPENTDB_CATEGORY: Record<Category, number | number[]> = {
@@ -68,12 +69,12 @@ export function assembleQuiz(
     return { source: "opentdb", items: shuffle(uniqueApi, rng).slice(0, QUESTION_COUNT) };
   }
 
-  const local = selectLocalQuestions(category, difficulty, QUESTION_COUNT, seen, rng);
+  const local = selectLocalQuestions(category, difficulty, QUESTION_COUNT, seen, rng, "en");
   const items = [...uniqueApi, ...local].slice(0, QUESTION_COUNT);
   if (items.length < QUESTION_COUNT) {
     return {
       source: "local",
-      items: selectLocalQuestions(category, difficulty, QUESTION_COUNT, new Set(), rng),
+      items: selectLocalQuestions(category, difficulty, QUESTION_COUNT, new Set(), rng, "en"),
     };
   }
   return { source: uniqueApi.length === 0 ? "local" : "mixed", items };
@@ -117,7 +118,14 @@ export async function buildQuiz(
   loadRemote: () => Promise<NormalizedQuestion[]> = () =>
     fetchOpentdbQuestions(category, difficulty),
   rng: () => number = Math.random,
+  locale: SiteLocale = siteLocale(),
 ): Promise<AssembledQuiz> {
+  if (locale !== "en") {
+    return {
+      source: "local",
+      items: selectLocalQuestions(category, difficulty, QUESTION_COUNT, new Set(), rng, "sv"),
+    };
+  }
   try {
     const remote = await loadRemote();
     return assembleQuiz(category, difficulty, remote, rng);

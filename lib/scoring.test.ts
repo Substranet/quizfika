@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeChoice, scoreAnswer, summarize, TIMER_MS } from "@/lib/scoring";
+import { gradeChoice, scoreAnswer, summarize, TIMER_MS, trailingStreak } from "@/lib/scoring";
 
 describe("scoreAnswer", () => {
   it("awards full speed bonus for an instant correct easy answer", () => {
@@ -87,6 +87,15 @@ describe("gradeChoice", () => {
         timed: true,
       }).points,
     ).toBe(0);
+  });
+});
+
+describe("trailingStreak", () => {
+  it("counts a run of correct answers from the end", () => {
+    expect(trailingStreak([true, false, true, true])).toBe(2);
+    expect(trailingStreak([true, true, true])).toBe(3);
+    expect(trailingStreak([true, false])).toBe(0);
+    expect(trailingStreak([])).toBe(0);
   });
 });
 
