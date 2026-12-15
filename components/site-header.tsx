@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CupMark, MoonMark, SpeakerMark, SunMark } from "@/components/icons";
+import { MoonMark, SpeakerMark, SunMark } from "@/components/icons";
 import { useApp } from "@/components/providers";
+import { MarqueeFrame } from "@/components/show/marquee-frame";
+import { ShowWordmark } from "@/components/show/wordmark";
 import { api } from "@/lib/client-api";
 
 const links = [
@@ -34,10 +36,11 @@ export function SiteHeader() {
       >
         {t.skip}
       </a>
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
-          <CupMark className="h-10 w-10 text-deep" />
-          Quizfika
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
+        <Link href="/" className="rounded-full">
+          <MarqueeFrame compact>
+            <ShowWordmark className="px-2 text-2xl" />
+          </MarqueeFrame>
         </Link>
         <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label={t.home}>
           {links.map((link) => (

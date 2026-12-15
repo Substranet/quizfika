@@ -7,7 +7,7 @@ import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import { formatDuration, formatWhen } from "@/lib/format";
 import { errorText } from "@/lib/messages";
-import type { Messages } from "@/lib/messages";
+import { Podium } from "@/components/show/podium";
 import { CATEGORIES, DIFFICULTIES, isCategory, isDifficulty, type LeaderboardRow } from "@/lib/types";
 
 export function LeaderboardView() {
@@ -58,7 +58,7 @@ export function LeaderboardView() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-serif text-4xl text-ink sm:text-5xl">{t.leaderboard}</h1>
       <div className="mt-6 grid gap-4">
         <FilterRow
@@ -94,7 +94,17 @@ export function LeaderboardView() {
       ) : null}
       {rows.length > 0 ? (
         <>
-          <Podium rows={rows.slice(0, 3)} messages={t} />
+          <Podium
+            label={t.leaderboard}
+            entries={rows.slice(0, 3).map((row) => ({
+              id: `${row.rank}-${row.name}-${row.completedAt}`,
+              rank: row.rank,
+              name: `${row.name}${row.isYou ? ` (${t.you})` : ""}`,
+              score: row.score,
+              detail: `${t.categories[row.category]} · ${t.difficulties[row.difficulty]}`,
+              highlight: row.isYou,
+            }))}
+          />
           {rows.length > 3 ? (
           <ul className="mt-6 grid gap-3 md:hidden">
             {rows.slice(3).map((row) => (
@@ -116,7 +126,7 @@ export function LeaderboardView() {
           </ul>
           ) : null}
           {rows.length > 3 ? (
-          <div className="mt-6 hidden overflow-x-auto rounded-3xl border border-line bg-elev md:block">
+          <div className="show-panel mt-6 hidden overflow-x-auto md:block">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <caption className="sr-only">{t.leaderboard}</caption>
               <thead className="text-muted">
@@ -155,61 +165,6 @@ export function LeaderboardView() {
         </>
       ) : null}
     </div>
-  );
-}
-
-function Podium({ rows, messages: t }: { rows: LeaderboardRow[]; messages: Messages }) {
-  if (rows.length === 0) return null;
-  if (rows.length < 3) {
-    return (
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-        {rows.map((row) => (
-          <li
-            key={`${row.rank}-${row.name}-${row.completedAt}`}
-            className={`rounded-3xl border p-4 ${row.isYou ? "border-caramel bg-foam" : "border-line bg-elev"}`}
-          >
-            <p className="text-2xl" aria-hidden="true">
-              {row.rank === 1 ? "🥇" : "🥈"}
-            </p>
-            <p className="mt-1 text-lg font-bold">
-              {row.name}
-              {row.isYou ? ` (${t.you})` : ""}
-            </p>
-            <p className="font-serif text-4xl">{row.score}</p>
-            <p className="text-sm text-muted">
-              {t.categories[row.category]} · {t.difficulties[row.difficulty]}
-            </p>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  return (
-    <ol className="podium mt-8">
-      {rows.map((row) => {
-        const place = row.rank === 1 ? "first" : row.rank === 2 ? "second" : "third";
-        return (
-          <li key={`${row.rank}-${row.name}-${row.completedAt}`} className={`podium-slot ${place}`}>
-            <div
-              className={`podium-block border ${row.isYou ? "border-caramel bg-foam" : "border-line bg-elev"}`}
-              style={row.rank === 1 ? { background: "color-mix(in srgb, var(--caramel) 18%, var(--elev))" } : undefined}
-            >
-              <p className="text-3xl" aria-hidden="true">
-                {row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : "🥉"}
-              </p>
-              <p className="mt-1 truncate font-bold">
-                {row.name}
-                {row.isYou ? ` (${t.you})` : ""}
-              </p>
-              <p className="font-serif text-3xl">{row.score}</p>
-              <p className="text-xs text-muted">
-                {t.categories[row.category]} · {t.difficulties[row.difficulty]}
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

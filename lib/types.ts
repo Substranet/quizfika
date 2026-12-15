@@ -51,6 +51,7 @@ export type PlayState = {
   timerMs: number;
   questionStartedAt: string;
   serverNow: string;
+  earnedPoints: number[];
   question: PlayQuestion | null;
 };
 

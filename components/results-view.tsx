@@ -8,9 +8,11 @@ import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import { formatDuration } from "@/lib/format";
 import { Confetti } from "@/components/confetti";
+import { MarqueeFrame } from "@/components/show/marquee-frame";
+import { Scoreboard } from "@/components/show/scoreboard";
 import { CATEGORY_STYLE } from "@/lib/categories";
 import { errorText, fill, ratingTitle } from "@/lib/messages";
-import { playFanfare } from "@/lib/sounds";
+import { playApplause, playFanfare } from "@/lib/sounds";
 import type { PlayState, QuizResult } from "@/lib/types";
 
 export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
@@ -52,7 +54,8 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
     if (!result || !soundOn) return;
     if (celebrated.current === result.attemptId) return;
     celebrated.current = result.attemptId;
-    if (result.correctCount >= 5) playFanfare();
+    playFanfare();
+    if (result.correctCount >= 5) playApplause();
   }, [result, soundOn]);
 
   async function playAgain() {
@@ -94,21 +97,20 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <section className={`relative overflow-hidden rounded-[2rem] border border-line bg-elev p-6 shadow-[var(--shadow)] sm:p-8 ${style.className}`}>
+      <section className={`relative ${style.className}`}>
+        <MarqueeFrame>
+          <div className="relative px-5 py-6 sm:px-8 sm:py-8">
         <Confetti burst={celebrate} />
-        <p className="text-4xl" aria-hidden="true">
-          {result.correctCount >= 9 ? "🥐" : result.correctCount >= 5 ? "☕" : "🍰"}
-        </p>
-        <p className="mt-3 text-sm font-bold uppercase tracking-wide text-muted">
+        <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
           <span aria-hidden="true">{style.emoji} </span>
           {t.categories[result.category]} · {t.difficulties[result.difficulty]}
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-ink sm:text-5xl">{headline}</h1>
+        <h1 className="mt-2 font-serif text-4xl uppercase text-ink sm:text-6xl">{headline}</h1>
         <p className="mt-2 text-lg text-muted">{t.results}</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
           <div>
             <p className="text-sm font-semibold text-muted">{t.score}</p>
-            <p className="font-serif text-6xl leading-none text-ink">{result.score}</p>
+            <Scoreboard value={result.score} label={t.score} />
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <p className="rounded-2xl bg-foam px-4 py-3">
@@ -157,6 +159,8 @@ export function ResultsView({ params }: { params: Promise<{ id: string }> }) {
             {t.seeBoard}
           </Link>
         </div>
+          </div>
+        </MarqueeFrame>
       </section>
 
       <h2 className="mt-8 font-serif text-3xl">{t.review}</h2>

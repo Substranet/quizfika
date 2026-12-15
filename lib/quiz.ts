@@ -59,6 +59,7 @@ function toPlayState(attempt: AttemptRecord): PlayState {
     timerMs: TIMER_MS,
     questionStartedAt: attempt.questionStartedAt.toISOString(),
     serverNow: new Date().toISOString(),
+    earnedPoints: questions.filter((question) => question.isCorrect !== null).map((question) => question.points),
     question: current
       ? {
           id: current.id,

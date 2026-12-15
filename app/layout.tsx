@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Oswald, Outfit } from "next/font/google";
 import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
 import { siteCopy } from "@/lib/site";
@@ -11,9 +11,9 @@ const outfit = Outfit({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const oswald = Oswald({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-fraunces",
+  variable: "--font-oswald",
   display: "swap",
 });
 
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={copy.htmlLang} suppressHydrationWarning className={`${outfit.variable} ${fraunces.variable} h-full`}>
+    <html lang={copy.htmlLang} suppressHydrationWarning className={`${outfit.variable} ${oswald.variable} h-full`}>
       <body className="flex min-h-full flex-col font-sans text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Suspense fallback={<div className="px-4 py-6 font-serif text-3xl">Quizfika</div>}>

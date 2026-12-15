@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { Alert } from "@/components/alert";
 import { useApp } from "@/components/providers";
+import { MarqueeFrame } from "@/components/show/marquee-frame";
+import { ShowWordmark } from "@/components/show/wordmark";
 import { ApiError, api } from "@/lib/client-api";
 import { CATEGORY_STYLE } from "@/lib/categories";
 import { one } from "@/lib/format";
@@ -65,20 +67,18 @@ export function HomeSetup({
   }
 
   return (
-    <div className="relative mx-auto grid max-w-5xl items-start gap-8 px-4 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:py-14">
-      <div className="pointer-events-none absolute -left-2 top-6 hidden select-none text-5xl md:block" aria-hidden="true">
-        <span className="floaty inline-block">🥐</span>
-      </div>
-      <div className="pointer-events-none absolute right-[42%] top-2 hidden select-none text-4xl md:block" aria-hidden="true">
-        <span className="floaty-delayed inline-block">☕</span>
-        <span className="steam ml-3 inline-block text-2xl text-caramel">~</span>
-      </div>
+    <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:py-14">
       <section>
-        <p className="text-sm font-bold uppercase tracking-[0.18em] text-deep">{t.kicker}</p>
-        <h1 className="mt-3 max-w-xl font-serif text-5xl leading-[1.05] text-ink sm:text-6xl">
-          {t.heroTitle}
-        </h1>
-        <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{t.heroBody}</p>
+        <MarqueeFrame>
+          <div className="px-5 py-7 sm:px-8">
+            <ShowWordmark className="text-5xl sm:text-6xl" />
+            <p className="mt-4 text-sm font-bold uppercase tracking-[0.22em] text-[var(--gold)]">{t.kicker}</p>
+            <h1 className="mt-2 max-w-xl font-serif text-4xl uppercase leading-[0.95] text-ink sm:text-5xl">
+              {t.heroTitle}
+            </h1>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{t.heroBody}</p>
+          </div>
+        </MarqueeFrame>
         <ul className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
           {[t.tenQuestions, t.fourChoices, t.serverScored, t.offlineReady].map((item) => (
             <li key={item} className="rounded-full border border-line bg-elev px-3 py-1.5">
@@ -86,16 +86,13 @@ export function HomeSetup({
             </li>
           ))}
         </ul>
-        <details className="mt-8 max-w-md rounded-3xl border border-line bg-elev/80 p-4">
+        <details className="show-panel mt-8 max-w-md p-4">
           <summary className="cursor-pointer font-semibold">{t.scoringTitle}</summary>
           <p className="mt-3 text-sm leading-relaxed text-muted">{t.scoringBody}</p>
         </details>
       </section>
 
-      <form
-        onSubmit={(event) => void start(event)}
-        className={`rounded-[2rem] border border-line bg-elev p-5 shadow-[var(--shadow)] ${tone.className}`}
-      >
+      <form onSubmit={(event) => void start(event)} className={`show-panel p-5 ${tone.className}`}>
         <fieldset>
           <legend className="text-sm font-bold uppercase tracking-wide text-muted">{t.category}</legend>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -108,7 +105,7 @@ export function HomeSetup({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setCategory(item)}
-                  className={`cat-card flex min-h-16 items-center gap-2 rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${style.className} ${
+                  className={`show-board flex items-center gap-2 px-3 py-3 text-left text-sm font-semibold ${style.className} ${
                     item === "entertainment" ? "col-span-2" : ""
                   } ${selected ? "is-selected" : ""}`}
                 >
@@ -134,12 +131,10 @@ export function HomeSetup({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setDifficulty(item)}
-                  className={`min-h-16 rounded-2xl border px-2 py-2 ${
-                    selected ? "border-caramel bg-foam ring-2 ring-caramel" : "border-line bg-bg"
-                  }`}
+                  className={`show-button px-2 py-2 ${selected ? "is-selected" : ""}`}
                 >
                   <span className="block text-sm font-bold">{t.difficulties[item]}</span>
-                  <span className="mt-1 block text-xs text-muted">{t.shots[item]}</span>
+                  <span className={`mt-1 block text-xs ${selected ? "text-[#3a2a08]" : "text-muted"}`}>{t.shots[item]}</span>
                 </button>
               );
             })}
