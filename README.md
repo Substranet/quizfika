@@ -4,6 +4,8 @@ Quizfika is a small trivia break: pick a category and a difficulty, answer ten q
 
 The app is a Next.js (App Router) project. Scores are checked on the server. Questions come from the [Open Trivia Database](https://opentdb.com) when it answers, and from a bundled bank of 180 questions when it does not.
 
+The earlier ClassQuiz-based Quizfika is preserved on the [`classquiz-legacy`](https://github.com/Substranet/quizfika/tree/classquiz-legacy) branch and the `classquiz-legacy` tag. This tree is the Next.js app.
+
 ## Architecture
 
 ```text
