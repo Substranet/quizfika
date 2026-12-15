@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
+import { ConfirmDialog } from "@/components/live/confirm-dialog";
 import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
 import type { QuizDetail } from "@/lib/live/types";
@@ -47,6 +48,10 @@ export function QuizEditor({ quizId }: { quizId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const closeDialog = useCallback(() => {
+    if (!busy) setConfirming(false);
+  }, [busy]);
 
   useEffect(() => {
     if (creating || !user || user.isGuest) return;
@@ -116,9 +121,16 @@ export function QuizEditor({ quizId }: { quizId: string }) {
   }
 
   async function removeQuiz() {
-    if (creating || !window.confirm(t.live.deleteConfirm)) return;
-    await api(`/api/live/quizzes/${id}`, { method: "DELETE", body: "{}" });
-    router.push("/live");
+    if (creating || busy) return;
+    setBusy(true);
+    try {
+      await api(`/api/live/quizzes/${id}`, { method: "DELETE", body: "{}" });
+      router.push("/live");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.code : "REQUEST_FAILED");
+      setConfirming(false);
+      setBusy(false);
+    }
   }
 
   if (!authReady) return <p className="px-4 py-16 text-center text-muted">{t.loading}</p>;
@@ -222,11 +234,22 @@ export function QuizEditor({ quizId }: { quizId: string }) {
           {busy ? t.live.saving : t.live.saveQuiz}
         </button>
         {creating ? null : (
-          <button type="button" onClick={() => void removeQuiz()} className="min-h-12 rounded-full border border-line px-4 font-semibold">
+          <button type="button" onClick={() => setConfirming(true)} className="min-h-12 rounded-full border border-line px-4 font-semibold">
             {t.live.deleteQuiz}
           </button>
         )}
       </div>
+      {confirming ? (
+        <ConfirmDialog
+          title={t.live.deleteQuizTitle}
+          body={t.live.deleteQuizBody}
+          confirmLabel={t.live.deleteGame}
+          cancelLabel={t.live.cancel}
+          busy={busy}
+          onConfirm={() => void removeQuiz()}
+          onCancel={closeDialog}
+        />
+      ) : null}
     </form>
   );
 }

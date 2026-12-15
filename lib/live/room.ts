@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { en, sv } from "@/lib/messages";
 import { resultsCsv } from "@/lib/live/csv";
 import { projectHostView, projectPlayerView } from "@/lib/live/project";
@@ -674,10 +674,27 @@ export async function saveQuiz(
   return { ok: true, data: toQuizDetail(updated) };
 }
 
-export async function deleteQuiz(hostId: string, quizId: string): Promise<{ ok: true } | LiveFailure> {
-  const existing = await prisma.quiz.findUnique({ where: { id: quizId }, select: { hostId: true } });
+export async function deleteQuiz(
+  hostId: string,
+  quizId: string,
+  db: PrismaClient = prisma,
+): Promise<{ ok: true } | LiveFailure> {
+  const existing = await db.quiz.findUnique({ where: { id: quizId }, select: { hostId: true } });
   if (!existing || existing.hostId !== hostId) return fail("NOT_FOUND", 404);
-  await prisma.quiz.delete({ where: { id: quizId } });
+  await db.quiz.delete({ where: { id: quizId } });
+  return { ok: true };
+}
+
+/** Removes the room. A game that is still live ends because the room is gone. */
+export async function deleteGame(
+  hostId: string,
+  roomId: string,
+  db: PrismaClient = prisma,
+): Promise<{ ok: true } | LiveFailure> {
+  const room = await db.room.findUnique({ where: { id: roomId }, select: { hostId: true } });
+  if (!room) return fail("NOT_FOUND", 404);
+  if (room.hostId !== hostId) return fail("NOT_HOST", 403);
+  await db.room.delete({ where: { id: roomId } });
   return { ok: true };
 }
 
