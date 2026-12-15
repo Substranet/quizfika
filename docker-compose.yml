@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: quizfika
+      POSTGRES_PASSWORD: quizfika
+      POSTGRES_DB: quizfika
+    ports:
+      - "5432:5432"
+    volumes:
+      - quizfika-pg:/var/lib/postgresql/data
+
+volumes:
+  quizfika-pg:
