@@ -7,6 +7,7 @@ import { Alert } from "@/components/alert";
 import { useApp } from "@/components/providers";
 import { MarqueeFrame } from "@/components/show/marquee-frame";
 import { ShowWordmark } from "@/components/show/wordmark";
+import { CreateQuizLink } from "@/components/create-quiz-link";
 import { ApiError, api } from "@/lib/client-api";
 import { CATEGORY_STYLE } from "@/lib/categories";
 import { one } from "@/lib/format";
@@ -78,6 +79,12 @@ export function HomeSetup({
               {t.heroTitle}
             </h1>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{t.heroBody}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <CreateQuizLink className="show-button is-selected inline-flex min-h-14 flex-1 items-center justify-center px-5 text-center text-lg font-bold" />
+              <a href="#spela" className="show-button inline-flex min-h-14 flex-1 items-center justify-center px-5 text-center text-lg font-bold">
+                {t.playSolo}
+              </a>
+            </div>
           </div>
         </MarqueeFrame>
         <ul className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
@@ -87,7 +94,7 @@ export function HomeSetup({
             </li>
           ))}
         </ul>
-        <Link href="/live" className="show-button mt-6 inline-flex items-center px-5 font-bold">
+        <Link href="/live" className="mt-6 inline-flex text-sm font-semibold underline decoration-[var(--gold)] underline-offset-4">
           {t.liveNav}
         </Link>
         <details className="show-panel mt-8 max-w-md p-4">
@@ -96,7 +103,7 @@ export function HomeSetup({
         </details>
       </section>
 
-      <form onSubmit={(event) => void start(event)} className={`show-panel p-5 ${tone.className}`}>
+      <form id="spela" onSubmit={(event) => void start(event)} className={`show-panel p-5 ${tone.className}`}>
         <fieldset>
           <legend className="text-sm font-bold uppercase tracking-wide text-muted">{t.category}</legend>
           <div className="mt-3 grid grid-cols-2 gap-2">

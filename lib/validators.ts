@@ -1,6 +1,29 @@
 import { z } from "zod";
 import { CATEGORIES, DIFFICULTIES } from "@/lib/types";
 
+const CONSENT_CODES = new Set(["AGE_REQUIRED", "TERMS_REQUIRED", "PRIVACY_REQUIRED"]);
+
+function requireConsents(
+  value: { ageConfirmed: boolean; acceptTerms: boolean; acceptPrivacy: boolean },
+  ctx: z.RefinementCtx,
+) {
+  if (value.ageConfirmed !== true) {
+    ctx.addIssue({ code: "custom", message: "AGE_REQUIRED", path: ["ageConfirmed"] });
+  }
+  if (value.acceptTerms !== true) {
+    ctx.addIssue({ code: "custom", message: "TERMS_REQUIRED", path: ["acceptTerms"] });
+  }
+  if (value.acceptPrivacy !== true) {
+    ctx.addIssue({ code: "custom", message: "PRIVACY_REQUIRED", path: ["acceptPrivacy"] });
+  }
+}
+
+const consentFields = {
+  ageConfirmed: z.boolean(),
+  acceptTerms: z.boolean(),
+  acceptPrivacy: z.boolean(),
+};
+
 export const nicknameSchema = z
   .string()
   .trim()
@@ -9,15 +32,31 @@ export const nicknameSchema = z
     message: "INVALID_NICKNAME",
   });
 
-export const signupSchema = z.object({
-  email: z.string().trim().email().max(120).transform((value) => value.toLowerCase()),
-  password: z.string().min(8).max(72),
-  name: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(/\s+/g, " "))
-    .refine((value) => /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{0,38}[\p{L}\p{N}]$/u.test(value)),
+export const signupSchema = z
+  .object({
+    email: z.string().trim().email().max(120).transform((value) => value.toLowerCase()),
+    password: z.string().min(8).max(72),
+    name: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/\s+/g, " "))
+      .refine((value) => /^[\p{L}\p{N}][\p{L}\p{N} .'_-]{0,38}[\p{L}\p{N}]$/u.test(value)),
+    ...consentFields,
+  })
+  .superRefine(requireConsents);
+
+export const legalAcceptSchema = z.object(consentFields).superRefine(requireConsents);
+
+export const deleteAccountSchema = z.object({
+  confirm: z.literal(true),
 });
+
+export function consentErrorCode(error: z.ZodError): string | null {
+  for (const issue of error.issues) {
+    if (CONSENT_CODES.has(issue.message)) return issue.message;
+  }
+  return null;
+}
 
 export const signinSchema = z.object({
   email: z.string().trim().email().max(120).transform((value) => value.toLowerCase()),

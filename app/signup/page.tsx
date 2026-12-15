@@ -1,9 +1,14 @@
-import type { Metadata } from "next";
-import { AuthForm } from "@/components/auth-form";
-import { pageTitle } from "@/lib/site";
+import { redirect } from "next/navigation";
+import { one } from "@/lib/format";
+import { safeNextPath, SIGNUP_PATH } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: pageTitle("Skapa konto", "Create account") };
-
-export default function Page() {
-  return <AuthForm mode="signup" />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const next = one(params.next);
+  const target = next ? `${SIGNUP_PATH}?next=${encodeURIComponent(safeNextPath(next))}` : SIGNUP_PATH;
+  redirect(target);
 }

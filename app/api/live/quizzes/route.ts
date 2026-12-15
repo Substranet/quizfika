@@ -1,6 +1,8 @@
 import { requireHost } from "@/lib/live/access";
+import { deleteExpiredRooms } from "@/lib/live/retention";
 import { listQuizzes, saveQuiz } from "@/lib/live/room";
 import { json, jsonError, readJson } from "@/lib/http";
+import { prisma } from "@/lib/prisma";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { quizDraftSchema } from "@/lib/validators";
 
@@ -10,6 +12,7 @@ export async function GET(request: Request) {
   if (!rateLimit(`${clientKey(request, "quizzes")}:${gate.user.id}`, 60, 60_000)) {
     return jsonError("RATE_LIMITED", 429);
   }
+  await deleteExpiredRooms(prisma).catch(() => 0);
   return json(await listQuizzes(gate.user.id));
 }
 
