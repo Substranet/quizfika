@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { use, useCallback, useEffect, useState } from "react";
 import { Alert } from "@/components/alert";
+import { ConfirmDialog } from "@/components/live/confirm-dialog";
 import { Standings } from "@/components/live/standings";
 import { useApp } from "@/components/providers";
 import { Podium } from "@/components/show/podium";
@@ -14,9 +16,15 @@ import { errorText, fill } from "@/lib/messages";
 
 export function GameDetailView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
   const { messages: t, locale, user, authReady } = useApp();
   const [game, setGame] = useState<GameDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const closeDialog = useCallback(() => {
+    if (!busy) setConfirming(false);
+  }, [busy]);
 
   useEffect(() => {
     if (!user || user.isGuest) return;
@@ -32,6 +40,19 @@ export function GameDetailView({ params }: { params: Promise<{ id: string }> }) 
       ignore = true;
     };
   }, [id, user]);
+
+  async function confirmDelete() {
+    if (!game || busy) return;
+    setBusy(true);
+    try {
+      await api(`/api/live/games/${game.id}`, { method: "DELETE", body: "{}" });
+      router.push("/live/spel");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.code : "REQUEST_FAILED");
+      setConfirming(false);
+      setBusy(false);
+    }
+  }
 
   if (!authReady) return <p className="px-4 py-16 text-center text-muted">{t.loading}</p>;
   if (!user || user.isGuest) {
@@ -95,8 +116,26 @@ export function GameDetailView({ params }: { params: Promise<{ id: string }> }) 
         <a href={`/api/live/games/${game.id}/csv`} className="inline-flex min-h-12 items-center rounded-full bg-deep px-5 font-bold text-[#1c1404]">
           {t.live.exportCsv}
         </a>
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="inline-flex min-h-12 items-center rounded-full border border-line px-5 font-bold"
+        >
+          {t.live.deleteGame}
+        </button>
         <p className="text-sm text-muted">{t.live.csvHelp}</p>
       </div>
+      {confirming ? (
+        <ConfirmDialog
+          title={t.live.deleteGameTitle}
+          body={t.live.deleteGameBody}
+          confirmLabel={t.live.deleteGame}
+          cancelLabel={t.live.cancel}
+          busy={busy}
+          onConfirm={() => void confirmDelete()}
+          onCancel={closeDialog}
+        />
+      ) : null}
       <h2 className="mt-8 font-serif text-2xl uppercase">{t.live.perQuestion}</h2>
       <div className="mt-3 grid gap-4">
         {game.questions.map((question) => (
