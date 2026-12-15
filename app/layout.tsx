@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import { Suspense } from "react";
 import { AppFrame } from "@/components/app-frame";
+import { siteCopy } from "@/lib/site";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -27,17 +28,27 @@ const themeScript = `(() => {
   } catch (error) {}
 })();`;
 
+const copy = siteCopy();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(copy.metadataBase),
   title: {
     default: "Quizfika",
     template: "%s · Quizfika",
   },
-  description: "A warm little trivia break. Ten questions, a cup of coffee, and a leaderboard.",
+  description: copy.description,
+  openGraph: {
+    title: "Quizfika",
+    description: copy.description,
+    locale: copy.ogLocale,
+    type: "website",
+    siteName: "Quizfika",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${outfit.variable} ${fraunces.variable} h-full`}>
+    <html lang={copy.htmlLang} suppressHydrationWarning className={`${outfit.variable} ${fraunces.variable} h-full`}>
       <body className="flex min-h-full flex-col font-sans text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Suspense fallback={<div className="px-4 py-6 font-serif text-3xl">Quizfika</div>}>

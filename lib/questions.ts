@@ -1,7 +1,12 @@
-import { QUESTION_BANK, type RawQuestion } from "@/data/bank";
-import type { Category, Difficulty } from "@/lib/types";
+import { ENGLISH_BANK, SWEDISH_BANK, type RawQuestion } from "@/data/bank";
 import { QUESTION_COUNT } from "@/lib/scoring";
 import { shuffle } from "@/lib/shuffle";
+import { siteLocale, type SiteLocale } from "@/lib/site";
+import type { Category, Difficulty } from "@/lib/types";
+
+export function bankFor(locale: SiteLocale): RawQuestion[] {
+  return locale === "en" ? ENGLISH_BANK : SWEDISH_BANK;
+}
 
 export type NormalizedQuestion = {
   question: string;
@@ -31,8 +36,9 @@ export function selectLocalQuestions(
   count = QUESTION_COUNT,
   exclude: ReadonlySet<string> = new Set(),
   rng: () => number = Math.random,
+  locale: SiteLocale = siteLocale(),
 ): NormalizedQuestion[] {
-  const pool = QUESTION_BANK.filter(
+  const pool = bankFor(locale).filter(
     (question) =>
       question.category === category &&
       question.difficulty === difficulty &&

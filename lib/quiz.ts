@@ -1,7 +1,7 @@
 import type { Prisma, QuizAnswer, QuizAttempt } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { buildQuiz } from "@/lib/opentdb";
-import { gradeChoice, QUESTION_COUNT, summarize, TIMER_MS } from "@/lib/scoring";
+import { gradeChoice, QUESTION_COUNT, summarize, TIMER_MS, trailingStreak } from "@/lib/scoring";
 import { shuffle } from "@/lib/shuffle";
 import {
   isCategory,
@@ -10,6 +10,7 @@ import {
   type Category,
   type Difficulty,
   type HistoryAttempt,
+  type AnswerResponse,
   type HistoryBest,
   type LeaderboardRow,
   type PlayState,
@@ -167,7 +168,7 @@ export async function answerQuestion(input: {
   attemptId: string;
   questionId: string;
   choice: string | null;
-}): Promise<Success<PlayState> | Failure> {
+}): Promise<Success<AnswerResponse> | Failure> {
   try {
     return await prisma.$transaction(async (tx) => {
       const attempt = await tx.quizAttempt.findFirst({
@@ -250,11 +251,34 @@ export async function answerQuestion(input: {
         });
       }
 
+      const ordered = [...attempt.questions].sort((a, b) => a.position - b.position);
+      const streak = trailingStreak(
+        ordered.flatMap((question) => {
+          if (question.id === current.id) return [graded.isCorrect];
+          if (question.isCorrect === null) return [];
+          return [question.isCorrect];
+        }),
+      );
+
       const fresh = await tx.quizAttempt.findUniqueOrThrow({
         where: { id: attempt.id },
         include: { questions: { orderBy: { position: "asc" } } },
       });
-      return { ok: true, data: toPlayState(fresh) };
+      return {
+        ok: true,
+        data: {
+          ...toPlayState(fresh),
+          feedback: {
+            questionId: current.id,
+            selectedAnswer: input.choice,
+            correctAnswer: current.correctAnswer,
+            isCorrect: graded.isCorrect,
+            points: graded.points,
+            speedBonus: graded.speedBonus,
+            streak,
+          },
+        },
+      };
     });
   } catch (error) {
     if (error instanceof Error && error.message === "QUESTION_POOL") {

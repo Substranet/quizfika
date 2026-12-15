@@ -25,6 +25,20 @@ export type PlayQuestion = {
   options: string[];
 };
 
+export type AnswerFeedback = {
+  questionId: string;
+  selectedAnswer: string | null;
+  correctAnswer: string;
+  isCorrect: boolean;
+  points: number;
+  speedBonus: number;
+  streak: number;
+};
+
+export type AnswerResponse = PlayState & {
+  feedback: AnswerFeedback;
+};
+
 export type PlayState = {
   attemptId: string;
   category: Category;

@@ -2,7 +2,7 @@
 
 Quizfika is a small trivia break: pick a category and a difficulty, answer ten questions, and land on the leaderboard. The name is a play on Swedish *fika*.
 
-The app is a Next.js (App Router) project. Scores are checked on the server. Questions come from the [Open Trivia Database](https://opentdb.com) when it answers, and from a bundled bank of 180 questions when it does not.
+The app is a Next.js (App Router) project. Scores are checked on the server. The Swedish site (`NEXT_PUBLIC_SITE_LOCALE=sv`, the default) plays from a bundled bank of Swedish questions. Open Trivia DB stays in the code for a future English site (`NEXT_PUBLIC_SITE_LOCALE=en`), together with the smaller English fallback bank.
 
 The earlier ClassQuiz-based Quizfika is preserved on the [`classquiz-legacy`](https://github.com/Substranet/quizfika/tree/classquiz-legacy) branch and the `classquiz-legacy` tag. This tree is the Next.js app.
 
@@ -18,9 +18,9 @@ Next.js route handlers  (/api/auth/*, /api/quiz/*, /api/leaderboard, /api/histor
 SQLite locally  ──or──  Postgres when DATABASE_URL is a postgres URL
 ```
 
-- **UI.** React client pages for the home setup, the quiz, results, the leaderboard, and history. English and Swedish copy lives in `lib/messages.ts`. Dark mode is a class on `<html>`.
+- **UI.** React client pages for the home setup, the quiz, results, the leaderboard, and history. English and Swedish copy lives in `lib/messages.ts`. The live site shows one language, chosen by `NEXT_PUBLIC_SITE_LOCALE` (default `sv`). Dark mode is a class on `<html>`.
 - **Play loop.** `POST /api/quiz/start` builds a ten-question quiz and stores the correct answers. The browser receives one question at a time, without the answer. `POST /api/quiz/[id]/answer` grades that choice, using the server clock for the speed bonus, then returns the next question or marks the quiz complete.
-- **Questions.** `lib/opentdb.ts` calls Open Trivia DB (5 second timeout). HTML entities are decoded. A short or failed response is filled from `data/bank`, which has 12 questions for every category and difficulty.
+- **Questions.** On the Swedish site, `buildQuiz` uses only `data/bank/sv` (at least 30 questions for every category and difficulty). On the English site, `lib/opentdb.ts` calls Open Trivia DB (5 second timeout) and fills a short response from the English bank in `data/bank`.
 - **Accounts.** Email and a bcrypt password, or a guest nickname. The session is a random token in an HTTP-only cookie; only its SHA-256 hash is stored. A guest who creates an account keeps the same user row, so the scores stay.
 - **Scores.** Easy 100, medium 150, hard 200, plus a speed bonus (up to 50 / 75 / 100) when the 20 second timer is on. Untimed games keep the base points only. The client never sends a score.
 
@@ -31,7 +31,7 @@ Categories map to Open Trivia DB like this: General knowledge 9, Science & Natur
 ```text
 app/                 pages and route handlers
 components/          header, quiz, results, leaderboard, forms
-data/bank/           180 offline questions
+data/bank/           Swedish question bank, plus the English fallback
 lib/                 scoring, auth, OpenTDB, Prisma helpers
 prisma/              schema, migration, seed
 scripts/             provider switch and database setup
@@ -72,6 +72,7 @@ Useful scripts:
 | --- | --- | --- |
 | `DATABASE_URL` | yes | `file:./dev.db` for SQLite, or a `postgresql://` URL |
 | `SEED_ON_BOOT` | no | Set to `true` in Docker to run the demo seed on startup |
+| `NEXT_PUBLIC_SITE_LOCALE` | no | `sv` (default) or `en`. Swedish uses the Swedish bank only. English may call Open Trivia DB. |
 
 See `.env.example`.
 
@@ -116,7 +117,7 @@ The tests cover the score formula (including the speed bonus and untimed play), 
 
 ## Known limits
 
-- Trivia questions are in English. The interface toggles between Swedish and English.
+- The Swedish site is Swedish only. English copy and Open Trivia DB remain for `NEXT_PUBLIC_SITE_LOCALE=en`.
 - Open Trivia DB allows roughly one request every few seconds from an IP. Extra quizzes fall back to the local bank.
 - Guest scores stay on that guest until they create an account in the same browser. Signing in to a different account does not merge the guest history.
 - Login rate limits are kept in memory, so they reset when the server process restarts and are not shared across multiple instances.

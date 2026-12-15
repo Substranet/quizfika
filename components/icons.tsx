@@ -24,6 +24,25 @@ export function MoonMark({ className }: { className?: string }) {
   );
 }
 
+export function SpeakerMark({ className, muted }: { className?: string; muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M4 10h3l4-3v10l-4-3H4z" fill="currentColor" />
+      {muted ? (
+        <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      ) : (
+        <path
+          d="M16 9.5a3 3 0 0 1 0 5M18.2 7.2a6 6 0 0 1 0 9.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  );
+}
+
 export function CupMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

@@ -5,25 +5,51 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/alert";
 import { useApp } from "@/components/providers";
 import { ApiError, api } from "@/lib/client-api";
+import { CATEGORY_STYLE } from "@/lib/categories";
 import { errorText, fill } from "@/lib/messages";
 import { TIMER_MS } from "@/lib/scoring";
-import type { PlayState } from "@/lib/types";
+import { playCorrect, playWrong } from "@/lib/sounds";
+import type { AnswerFeedback, AnswerResponse, PlayState } from "@/lib/types";
 
 export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { messages: t } = useApp();
+  const { messages: t, soundOn } = useApp();
   const [snapshot, setSnapshot] = useState<{
     id: string;
     play: PlayState | null;
     error: string | null;
   } | null>(null);
+  const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
+  const [pendingNext, setPendingNext] = useState<AnswerResponse | null>(null);
   const [remaining, setRemaining] = useState(TIMER_MS);
   const [submitting, setSubmitting] = useState(false);
   const sent = useRef<string | null>(null);
+  const advanceTimer = useRef<number | null>(null);
   const loading = snapshot?.id !== id;
   const state = snapshot?.id === id ? snapshot.play : null;
   const error = snapshot?.id === id ? snapshot.error : null;
+
+  const advance = useCallback(
+    (next: AnswerResponse) => {
+      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+      setPendingNext(null);
+      setFeedback(null);
+      if (next.status === "completed") {
+        router.push(`/quiz/${id}/results`);
+        return;
+      }
+      setSnapshot({ id, play: next, error: null });
+    },
+    [id, router],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -49,20 +75,24 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
 
   const submit = useCallback(
     async (choice: string | null) => {
-      if (!state?.question || sent.current === state.question.id) return;
+      if (!state?.question || sent.current === state.question.id || feedback) return;
       const questionId = state.question.id;
       sent.current = questionId;
       setSubmitting(true);
       try {
-        const next = await api<PlayState>(`/api/quiz/${id}/answer`, {
+        const next = await api<AnswerResponse>(`/api/quiz/${id}/answer`, {
           method: "POST",
           body: JSON.stringify({ questionId, choice }),
         });
-        if (next.status === "completed") {
-          router.push(`/quiz/${id}/results`);
-          return;
+        setPendingNext(next);
+        setFeedback(next.feedback);
+        if (soundOn) {
+          if (next.feedback.isCorrect) playCorrect(next.feedback.streak);
+          else playWrong();
         }
-        setSnapshot({ id, play: next, error: null });
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const delay = next.feedback.isCorrect ? (reduced ? 700 : 1100) : reduced ? 1100 : 1600;
+        advanceTimer.current = window.setTimeout(() => advance(next), delay);
       } catch (caught: unknown) {
         sent.current = null;
         const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
@@ -82,11 +112,11 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
         setSubmitting(false);
       }
     },
-    [id, router, state],
+    [advance, feedback, id, router, soundOn, state],
   );
 
   useEffect(() => {
-    if (!state?.timed || !state.question) return;
+    if (!state?.timed || !state.question || feedback) return;
     const started = new Date(state.questionStartedAt).getTime();
     const offset = new Date(state.serverNow).getTime() - Date.now();
     const timerMs = state.timerMs;
@@ -101,7 +131,7 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
       window.clearInterval(handle);
       window.clearTimeout(kick);
     };
-  }, [state, submit]);
+  }, [feedback, state, submit]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -114,6 +144,11 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
       ) {
         return;
       }
+      if (feedback && pendingNext && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        advance(pendingNext);
+        return;
+      }
       const index = ["1", "2", "3", "4"].indexOf(event.key);
       const option = state?.question?.options[index];
       if (!option) return;
@@ -122,7 +157,7 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state, submit]);
+  }, [advance, feedback, pendingNext, state, submit]);
 
   if (loading) {
     return <p className="px-4 py-16 text-center text-muted">{t.loadingQuestion}</p>;
@@ -135,31 +170,50 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
+  const style = CATEGORY_STYLE[state.category];
   const seconds = Math.ceil(remaining / 1000);
   const ratio = state.timed ? Math.max(0, Math.min(1, remaining / state.timerMs)) : 1;
   const radius = 22;
   const circumference = 2 * Math.PI * radius;
   const progress = ((state.questionIndex + 1) / state.total) * 100;
+  const urgent = state.timed && seconds <= 5 && !feedback;
+  const feedbackText = feedback
+    ? feedback.selectedAnswer === null
+      ? `${t.timesUpTitle}. ${t.correctAnswer}: ${feedback.correctAnswer}`
+      : feedback.isCorrect
+        ? `${t.correctBang} ${fill(t.pointsFloat, { points: feedback.points })}`
+        : `${t.incorrectBang}. ${t.correctAnswer}: ${feedback.correctAnswer}`
+    : "";
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className={`mx-auto max-w-2xl px-4 py-8 ${style.className}`}>
       <div className="mb-4 flex items-center justify-between gap-3 text-sm font-semibold text-muted">
         <p>
+          <span aria-hidden="true">{style.emoji} </span>
           {t.categories[state.category]} · {t.difficulties[state.difficulty]}
         </p>
-        <p>{state.timed ? t.timedMode : t.relaxedMode}</p>
+        <p>{feedback && feedback.streak >= 2 ? fill(t.streak, { count: feedback.streak }) : state.timed ? t.timedMode : t.relaxedMode}</p>
       </div>
-      <div
-        className="h-2 overflow-hidden rounded-full bg-foam"
-        role="progressbar"
-        aria-valuemin={1}
-        aria-valuemax={state.total}
-        aria-valuenow={state.questionIndex + 1}
-        aria-label={fill(t.questionOf, { current: state.questionIndex + 1, total: state.total })}
-      >
-        <div className="h-full rounded-full bg-caramel" style={{ width: `${progress}%` }} />
+      <div className="relative mt-2">
+        <div
+          className="h-3 overflow-hidden rounded-full bg-foam"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={state.total}
+          aria-valuenow={state.questionIndex + 1}
+          aria-label={fill(t.questionOf, { current: state.questionIndex + 1, total: state.total })}
+        >
+          <div className="h-full rounded-full" style={{ width: `${progress}%`, background: "var(--cat)" }} />
+        </div>
+        <span
+          className="pointer-events-none absolute -top-3 text-lg"
+          style={{ left: `clamp(0px, calc(${progress}% - 12px), calc(100% - 24px))` }}
+          aria-hidden="true"
+        >
+          🥐
+        </span>
       </div>
-      <p className="mt-3 text-sm font-bold">
+      <p className="mt-4 text-sm font-bold">
         {fill(t.questionOf, { current: state.questionIndex + 1, total: state.total })}
       </p>
 
@@ -170,7 +224,7 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
           </h1>
           {state.timed ? (
             <div
-              className="relative grid h-16 w-16 shrink-0 place-items-center"
+              className={`relative grid h-16 w-16 shrink-0 place-items-center ${urgent ? "timer-urgent" : ""}`}
               role="timer"
               aria-label={`${t.timeLeft} ${seconds} ${t.seconds}`}
             >
@@ -180,7 +234,8 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
                   cx="28"
                   cy="28"
                   r={radius}
-                  className="fill-none stroke-caramel"
+                  fill="none"
+                  stroke={urgent ? "var(--bad)" : "var(--cat)"}
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -193,29 +248,62 @@ export function QuizPlayer({ params }: { params: Promise<{ id: string }> }) {
             </div>
           ) : null}
         </div>
-        {state.timed && seconds === 0 ? (
-          <p className="sr-only" role="status">
-            {t.timesUp}
-          </p>
+        <p className="sr-only" role="status">
+          {feedbackText}
+        </p>
+        {feedback ? (
+          <div
+            className={`mt-4 rounded-2xl px-4 py-3 text-sm font-bold ${
+              feedback.isCorrect ? "bg-goodbg text-good" : "bg-badbg text-bad"
+            }`}
+          >
+            <p>{feedbackText}</p>
+            {feedback.streak >= 3 ? (
+              <p className="mt-1">
+                {t.combo} {t.hotStreak}
+              </p>
+            ) : null}
+          </div>
         ) : null}
 
         <div className="mt-6 grid gap-3" role="group" aria-label={t.answers}>
-          {state.question.options.map((option, index) => (
-            <button
-              key={`${state.question?.id}-${index}`}
-              type="button"
-              disabled={submitting}
-              onClick={() => void submit(option)}
-              className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-bg px-4 py-3 text-left text-base font-semibold hover:border-caramel hover:bg-foam disabled:opacity-60"
-            >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-foam text-sm" aria-hidden="true">
-                {index + 1}
-              </span>
-              <span>{option}</span>
-            </button>
-          ))}
+          {state.question.options.map((option, index) => {
+            const isCorrectOption = feedback ? option === feedback.correctAnswer : false;
+            const isWrongPick = feedback
+              ? option === feedback.selectedAnswer && !feedback.isCorrect
+              : false;
+            const dim = feedback ? !isCorrectOption && !isWrongPick : false;
+            return (
+              <button
+                key={`${state.question?.id}-${index}`}
+                type="button"
+                disabled={submitting || feedback !== null}
+                onClick={() => void submit(option)}
+                className={`flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-bg px-4 py-3 text-left text-base font-semibold enabled:hover:border-caramel ${
+                  isCorrectOption ? "answer-correct" : ""
+                } ${isWrongPick ? "answer-wrong" : ""} ${dim ? "answer-dim" : ""}`}
+              >
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-foam text-sm" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span>{option}</span>
+              </button>
+            );
+          })}
         </div>
-        <p className="mt-4 text-sm text-muted">{submitting ? t.submitting : t.keyboardHint}</p>
+        {feedback ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (pendingNext) advance(pendingNext);
+            }}
+            className="mt-4 min-h-11 rounded-full bg-deep px-5 text-sm font-bold text-bg"
+          >
+            {pendingNext?.status === "completed" ? t.results : t.nextQuestion}
+          </button>
+        ) : (
+          <p className="mt-4 text-sm text-muted">{submitting ? t.submitting : t.keyboardHint}</p>
+        )}
         {error ? (
           <div className="mt-4">
             <Alert>{errorText(t, error)}</Alert>

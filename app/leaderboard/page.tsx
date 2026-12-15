@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LeaderboardView } from "@/components/leaderboard-view";
+import { pageTitle } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Leaderboard" };
+export const metadata: Metadata = { title: pageTitle("Topplista", "Leaderboard") };
 
 export default function Page() {
   return (

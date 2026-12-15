@@ -1,0 +1,282 @@
+import type { Difficulty } from "@/lib/types";
+import { q, type RawQuestion } from "../types";
+
+function s(
+  difficulty: Difficulty,
+  n: number,
+  question: string,
+  correct: string,
+  wrong: [string, string, string],
+): RawQuestion {
+  const id = `sv-science-${difficulty}-${String(n).padStart(2, "0")}`;
+  return q("science", difficulty, question, correct, wrong, id);
+}
+
+export const scienceQuestions: RawQuestion[] = [
+  s("easy", 1, "Vilken gas behöver människor andas in för att kunna leva?", "Syre", ["Kväve", "Väte", "Helium"]),
+  s("easy", 2, "Vilken gas utgör den största delen av luften?", "Kväve", ["Syre", "Koldioxid", "Väte"]),
+  s("easy", 3, "Vid vilken temperatur kokar vatten vid vanligt lufttryck vid havsytan?", "100 °C", [
+    "90 °C",
+    "80 °C",
+    "120 °C",
+  ]),
+  s("easy", 4, "Vid vilken temperatur fryser vatten vid vanligt lufttryck?", "0 °C", ["10 °C", "−10 °C", "32 °C"]),
+  s("easy", 5, "Vilken planet ligger närmast solen?", "Merkurius", ["Venus", "Jorden", "Mars"]),
+  s("easy", 6, "Vilken är solsystemets största planet?", "Jupiter", ["Saturnus", "Neptunus", "Jorden"]),
+  s("easy", 7, "Vilken planet är känd för sina tydliga ringar?", "Saturnus", ["Mars", "Venus", "Merkurius"]),
+  s("easy", 8, "Vad kretsar månen runt?", "Jorden", ["Mars", "Jupiter", "Venus"]),
+  s("easy", 9, "Vad är solen?", "En stjärna", ["En planet", "En komet", "En måne"]),
+  s("easy", 10, "Hur många ben har en vuxen människa enligt den vanliga lärobokssiffran?", "206", [
+    "186",
+    "150",
+    "300",
+  ]),
+  s("easy", 11, "Vilket organ pumpar blod genom kroppen?", "Hjärtat", ["Lungorna", "Levern", "Magsäcken"]),
+  s("easy", 12, "Vilket är människans största organ?", "Huden", ["Levern", "Hjärnan", "Hjärtat"]),
+  s("easy", 13, "Vad använder gröna växter för att fånga in solljus vid fotosyntesen?", "Klorofyll", [
+    "Hemoglobin",
+    "Keratin",
+    "Insulin",
+  ]),
+  s("easy", 14, "Vilken gas avger gröna växter vid fotosyntesen?", "Syre", ["Koldioxid", "Kväve", "Metan"]),
+  s("easy", 15, "Hur många ben har en spindel?", "8", ["6", "4", "10"]),
+  s("easy", 16, "Hur många ben har en insekt?", "6", ["8", "4", "10"]),
+  s("easy", 17, "Vilken djurgrupp tillhör valen?", "Däggdjur", ["Fiskar", "Kräldjur", "Groddjur"]),
+  s("easy", 18, "Vilken djurgrupp tillhör fladdermusen?", "Däggdjur", ["Fåglar", "Insekter", "Kräldjur"]),
+  s("easy", 19, "Vad kallas det när vatten övergår från vätska till gas?", "Avdunstning", [
+    "Kondensation",
+    "Frysning",
+    "Smältning",
+  ]),
+  s("easy", 20, "Vilken kraft håller oss kvar vid jordens yta?", "Gravitationen", [
+    "Magnetismen",
+    "Friktionen",
+    "Elektriciteten",
+  ]),
+  s("easy", 21, "Vilka grundämnen består en vattenmolekyl av?", "Väte och syre", [
+    "Kol och syre",
+    "Natrium och klor",
+    "Kväve och väte",
+  ]),
+  s("easy", 22, "Vilket grundämne har den kemiska beteckningen O?", "Syre", ["Guld", "Järn", "Kol"]),
+  s("easy", 23, "Vilket grundämne har den kemiska beteckningen Au?", "Guld", ["Silver", "Koppar", "Aluminium"]),
+  s("easy", 24, "Vilken är den ungefärliga normala kroppstemperaturen hos en frisk människa?", "37 °C", [
+    "32 °C",
+    "42 °C",
+    "30 °C",
+  ]),
+  s("easy", 25, "Hur många rum har ett människohjärta?", "4", ["2", "3", "1"]),
+  s("easy", 26, "Vilken planet är nästan lika stor som jorden och kallas ibland jordens tvilling?", "Venus", [
+    "Mars",
+    "Merkurius",
+    "Neptunus",
+  ]),
+  s("easy", 27, "Vad kallas en himlakropp av is och stoft som kan få en svans nära solen?", "En komet", [
+    "En planet",
+    "En måne",
+    "En asteroid",
+  ]),
+  s("easy", 28, "Var i kroppen sitter balansorganet?", "I innerörat", ["I näsan", "I levern", "I huden"]),
+  s("easy", 29, "Brist på vilken vitamin kan ge skörbjugg?", "C-vitamin", ["D-vitamin", "B12", "K-vitamin"]),
+  s("easy", 30, "Vad kallas en grodas vattenlevande unge?", "Grodyngel", ["Puppa", "Kyckling", "Kalv"]),
+  s("easy", 31, "Vilken planet är känd för en stor röd fläck?", "Jupiter", ["Mars", "Venus", "Uranus"]),
+  s("easy", 32, "Vad kallas fruset regn som faller som iskorn?", "Hagel", ["Dagg", "Dimma", "Rimfrost"]),
+
+  s("medium", 1, "Hur många kromosomer har en människa i en vanlig kroppscell?", "46", ["23", "48", "92"]),
+  s("medium", 2, "Vilka kvävebaser ingår i DNA?", "Adenin, tymin, cytosin och guanin", [
+    "Adenin, uracil, cytosin och guanin",
+    "Adenin, tymin, cytosin och uracil",
+    "Tymin, guanin, uracil och cytosin",
+  ]),
+  s("medium", 3, "Vilken bas finns i RNA i stället för tymin?", "Uracil", ["Adenin", "Guanin", "Cytosin"]),
+  s("medium", 4, "Vilken form har DNA-molekylen vanligtvis?", "En dubbelspiral", [
+    "En enkel ring",
+    "En kub",
+    "En trippelspiral",
+  ]),
+  s("medium", 5, "Vilken del i djurcellen brukar kallas cellens kraftverk?", "Mitokondrien", [
+    "Cellkärnan",
+    "Ribosomen",
+    "Lysosomen",
+  ]),
+  s("medium", 6, "Var i växtcellen sker fotosyntesen?", "I kloroplasten", [
+    "I mitokondrien",
+    "I cellväggen",
+    "I vakuolen",
+  ]),
+  s("medium", 7, "Vems arbete förknippas formeln E = mc² oftast med?", "Albert Einstein", [
+    "Isaac Newton",
+    "Niels Bohr",
+    "Marie Curie",
+  ]),
+  s("medium", 8, "Vem publicerade Om arternas uppkomst 1859?", "Charles Darwin", [
+    "Gregor Mendel",
+    "Carl von Linné",
+    "Louis Pasteur",
+  ]),
+  s("medium", 9, "Vem upptäckte penicillinet 1928?", "Alexander Fleming", [
+    "Louis Pasteur",
+    "Robert Koch",
+    "Marie Curie",
+  ]),
+  s("medium", 10, "Vem ordnade grundämnena i ett periodiskt system på 1860-talet?", "Dmitrij Mendelejev", [
+    "Antoine Lavoisier",
+    "Niels Bohr",
+    "Isaac Newton",
+  ]),
+  s("medium", 11, "Vilket pH-värde har rent vatten vid rumstemperatur?", "7", ["1", "5", "10"]),
+  s("medium", 12, "Vad är den kemiska formeln för koksalt?", "NaCl", ["KCl", "CaCl2", "NaOH"]),
+  s("medium", 13, "Vad är den kemiska formeln för koldioxid?", "CO2", ["CO", "O2", "CH4"]),
+  s("medium", 14, "Vilket grundämne har atomnummer 1?", "Väte", ["Helium", "Syre", "Kol"]),
+  s("medium", 15, "Vilket grundämne har atomnummer 6?", "Kol", ["Kväve", "Syre", "Kisel"]),
+  s("medium", 16, "Vilket grundämne har den kemiska beteckningen Fe?", "Järn", ["Fluor", "Fosfor", "Francium"]),
+  s("medium", 17, "Vilket grundämne har den kemiska beteckningen Ag?", "Silver", ["Guld", "Argon", "Aluminium"]),
+  s("medium", 18, "Vilken temperatur i Celsius är den absoluta nollpunkten, avrundat till närmaste heltal?", "−273 °C", [
+    "−100 °C",
+    "−200 °C",
+    "0 °C",
+  ]),
+  s("medium", 19, "Ungefär hur många grader lutar jordaxeln?", "23 grader", ["10 grader", "45 grader", "66 grader"]),
+  s("medium", 20, "Vad är den främsta orsaken till årstiderna på jorden?", "Jordaxelns lutning", [
+    "Att avståndet till solen ändras kraftigt",
+    "Månens faser",
+    "Solfläckarnas antal",
+  ]),
+  s("medium", 21, "Vem formulerade gravitationslagen och de tre rörelselagarna?", "Isaac Newton", [
+    "Galileo Galilei",
+    "Albert Einstein",
+    "Nikola Tesla",
+  ]),
+  s("medium", 22, "Vem blev den första människan i rymden 1961?", "Jurij Gagarin", [
+    "Neil Armstrong",
+    "Buzz Aldrin",
+    "Valentina Teresjkova",
+  ]),
+  s("medium", 23, "Vem blev den första kvinnan i rymden 1963?", "Valentina Teresjkova", [
+    "Sally Ride",
+    "Mae Jemison",
+    "Jurij Gagarin",
+  ]),
+  s("medium", 24, "Vilket år landade människor på månen för första gången?", "1969", ["1961", "1972", "1957"]),
+  s("medium", 25, "Vem var den första människan som satte foten på månen?", "Neil Armstrong", [
+    "Buzz Aldrin",
+    "Michael Collins",
+    "Jurij Gagarin",
+  ]),
+  s("medium", 26, "Vad heter galaxen som solen tillhör?", "Vintergatan", ["Andromeda", "Orion", "Triangelgalaxen"]),
+  s("medium", 27, "Vad är ett ljusår?", "En sträcka", ["En tid", "En ljusstyrka", "En temperatur"]),
+  s("medium", 28, "Vilken planet har den hetaste ytan i solsystemet?", "Venus", ["Merkurius", "Mars", "Jupiter"]),
+  s("medium", 29, "Mot vilken sorts smitta hjälper antibiotika?", "Bakterier", ["Virus", "Pollen", "Vitaminbrist"]),
+  s("medium", 30, "Vilken blodgrupp kan ge röda blodkroppar till alla andra ABO-grupper?", "0 negativ", [
+    "AB positiv",
+    "A positiv",
+    "B negativ",
+  ]),
+  s("medium", 31, "Vilket grundämne har den kemiska beteckningen Na?", "Natrium", ["Kväve", "Nickel", "Neon"]),
+  s("medium", 32, "Vad kallas den process där växter tillverkar socker med hjälp av ljus?", "Fotosyntes", [
+    "Andning",
+    "Jäsning",
+    "Rötning",
+  ]),
+
+  s("hard", 1, "Vilken svensk fick Nobelpriset i kemi 1903 för teorin om elektrolytisk dissociation?", "Svante Arrhenius", [
+    "Theodor Svedberg",
+    "Arne Tiselius",
+    "Alfred Nobel",
+  ]),
+  s("hard", 2, "Vilken svensk fick Nobelpriset i fysik 1970 för arbete om magnetohydrodynamik?", "Hannes Alfvén", [
+    "Manne Siegbahn",
+    "Kai Siegbahn",
+    "Gustaf Dalén",
+  ]),
+  s("hard", 3, "Vilken svensk fick Nobelpriset i fysiologi eller medicin 1911 för arbete om ögats dioptrik?", "Allvar Gullstrand", [
+    "Hugo Theorell",
+    "Ulf von Euler",
+    "Ragnar Granit",
+  ]),
+  s("hard", 4, "Vilken bas parar adenin med i DNA?", "Tymin", ["Guanin", "Cytosin", "Uracil"]),
+  s("hard", 5, "Vilken bas parar cytosin med i DNA?", "Guanin", ["Adenin", "Tymin", "Uracil"]),
+  s("hard", 6, "Vad kallas den celldelning som bildar könsceller?", "Meios", ["Mitos", "Transkription", "Translation"]),
+  s("hard", 7, "Vad kallas den celldelning som ger två kroppsceller med samma kromosomantal?", "Mitos", [
+    "Meios",
+    "Knoppning",
+    "Mutation",
+  ]),
+  s("hard", 8, "Hur var Anders Celsius ursprungliga skala vänd 1742?", "0 grader var kokpunkten och 100 grader fryspunkten", [
+    "0 grader var rumstemperatur",
+    "100 grader var kroppstemperatur",
+    "Den var identisk med Fahrenheit",
+  ]),
+  s("hard", 9, "Vilken laddning har en proton?", "Positiv", ["Negativ", "Neutral", "Växlande"]),
+  s("hard", 10, "Vilken laddning har en elektron?", "Negativ", ["Positiv", "Neutral", "Positiv i metaller"]),
+  s("hard", 11, "Vilken laddning har en neutron?", "Neutral", ["Positiv", "Negativ", "Dubbelt positiv"]),
+  s("hard", 12, "Vilket grundämne består diamant av?", "Kol", ["Kisel", "Kalcium", "Järn"]),
+  s("hard", 13, "Vilket mineral är hårdast på Mohs hårdhetsskala?", "Diamant", ["Kvarts", "Korund", "Topas"]),
+  s("hard", 14, "Varför flyter is på flytande vatten?", "Is har lägre densitet än vatten", [
+    "Is är varmare än vatten",
+    "Is innehåller alltid luftbubblor av salt",
+    "Is är tyngre men platt",
+  ]),
+  s("hard", 15, "Vad händer med volymen när vatten fryser till is?", "Den ökar", [
+    "Den minskar",
+    "Den blir noll",
+    "Den halveras",
+  ]),
+  s("hard", 16, "Vilken är den djupaste kända sänkan i världshaven?", "Marianergraven", [
+    "Tongagraven",
+    "Puerto Rico-graven",
+    "Sundagraven",
+  ]),
+  s("hard", 17, "Vilket berg har den högsta toppen över havsytan?", "Mount Everest", ["K2", "Kilimanjaro", "Mont Blanc"]),
+  s("hard", 18, "Vilken är världens största heta öken?", "Sahara", ["Gobi", "Kalahari", "Arabiska öknen"]),
+  s("hard", 19, "Vem tog den röntgenbild av DNA som blev avgörande för spiralmodellen?", "Rosalind Franklin", [
+    "Marie Curie",
+    "Lise Meitner",
+    "Dorothy Hodgkin",
+  ]),
+  s("hard", 20, "Vilket år publicerade James Watson och Francis Crick sin modell av DNA-spiralen?", "1953", [
+    "1945",
+    "1962",
+    "1928",
+  ]),
+  s("hard", 21, "Hur stor är ljusets hastighet i vakuum, avrundat till närmaste hundratal miljoner meter per sekund?", "300 miljoner m/s", [
+    "150 miljoner m/s",
+    "30 miljoner m/s",
+    "3 miljoner m/s",
+  ]),
+  s("hard", 22, "Ungefär hur fort rör sig ljudet i luft vid rumstemperatur?", "340 m/s", [
+    "340 km/s",
+    "34 m/s",
+    "3 400 km/s",
+  ]),
+  s("hard", 23, "Vilken lag säger att spänning är lika med ström gånger resistans?", "Ohms lag", [
+    "Newtons andra lag",
+    "Boyles lag",
+    "Hookes lag",
+  ]),
+  s("hard", 24, "Vad är den kemiska beteckningen för kvicksilver?", "Hg", ["Hy", "Ks", "Me"]),
+  s("hard", 25, "Vad är den kemiska beteckningen för bly?", "Pb", ["Bl", "By", "Ld"]),
+  s("hard", 26, "Vad är den kemiska beteckningen för kalium?", "K", ["Ka", "P", "Ca"]),
+  s("hard", 27, "Vad kallas teorin om hur jordskorpans plattor rör sig?", "Plattektonik", [
+    "Geocentrism",
+    "Vitalism",
+    "Steady state",
+  ]),
+  s("hard", 28, "Vilken blodgrupp kan ta emot röda blodkroppar från alla ABO-grupper?", "AB positiv", [
+    "0 negativ",
+    "A negativ",
+    "B positiv",
+  ]),
+  s("hard", 29, "Vem utvecklade ultracentrifugen och fick Nobelpriset i kemi 1926?", "Theodor Svedberg", [
+    "Svante Arrhenius",
+    "Arne Tiselius",
+    "Manne Siegbahn",
+  ]),
+  s("hard", 30, "Vad är den kemiska formeln för ozon?", "O3", ["O2", "CO2", "H2O2"]),
+  s("hard", 31, "Vilket grundämne har den kemiska beteckningen Cu?", "Koppar", ["Kobolt", "Krom", "Kadmium"]),
+  s("hard", 32, "Vem upptäckte radioaktivitet 1896?", "Henri Becquerel", [
+    "Marie Curie",
+    "Ernest Rutherford",
+    "Niels Bohr",
+  ]),
+];

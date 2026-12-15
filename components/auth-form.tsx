@@ -24,16 +24,16 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!email.includes("@")) {
-      setError("INVALID_INPUT");
+    if (!email.includes("@") || !email.includes(".")) {
+      setError("EMAIL");
       return;
     }
     if (password.length < 8) {
-      setError("INVALID_INPUT");
+      setError("PASSWORD_SHORT");
       return;
     }
     if (signUp && name.trim().length < 2) {
-      setError("INVALID_INPUT");
+      setError("NAME_SHORT");
       return;
     }
     if (signUp && password !== confirm) {
@@ -57,11 +57,17 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const message =
     error === "PASSWORD_MISMATCH"
       ? t.passwordMismatch
-      : error === "INVALID_INPUT"
-        ? t.errors.INVALID_INPUT
-        : error
-          ? errorText(t, error)
-          : null;
+      : error === "EMAIL"
+        ? t.invalidEmail
+        : error === "PASSWORD_SHORT"
+          ? t.passwordShort
+          : error === "NAME_SHORT"
+            ? t.nameShort
+            : error === "INVALID_INPUT"
+              ? t.errors.INVALID_INPUT
+              : error
+                ? errorText(t, error)
+                : null;
 
   return (
     <div className="mx-auto max-w-md px-4 py-10">
