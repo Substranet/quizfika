@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { Alert } from "@/components/alert";
@@ -86,6 +87,9 @@ export function HomeSetup({
             </li>
           ))}
         </ul>
+        <Link href="/live" className="show-button mt-6 inline-flex items-center px-5 font-bold">
+          {t.liveNav}
+        </Link>
         <details className="show-panel mt-8 max-w-md p-4">
           <summary className="cursor-pointer font-semibold">{t.scoringTitle}</summary>
           <p className="mt-3 text-sm leading-relaxed text-muted">{t.scoringBody}</p>

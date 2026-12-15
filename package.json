@@ -23,6 +23,7 @@
     "html-entities": "^2.6.0",
     "next": "16.5.1",
     "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^3.25.76"
@@ -31,6 +32,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

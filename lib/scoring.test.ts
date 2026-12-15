@@ -42,6 +42,18 @@ describe("scoreAnswer", () => {
     ).toEqual({ points: 0, speedBonus: 0, elapsedMs: 100 });
   });
 
+  it("scales the speed bonus to a custom question timer", () => {
+    expect(
+      scoreAnswer({
+        difficulty: "easy",
+        isCorrect: true,
+        elapsedMs: 5_000,
+        timed: true,
+        timerMs: 10_000,
+      }),
+    ).toEqual({ points: 125, speedBonus: 25, elapsedMs: 5_000 });
+  });
+
   it("ignores speed when the quiz is untimed", () => {
     expect(
       scoreAnswer({ difficulty: "medium", isCorrect: true, elapsedMs: 200, timed: false }),

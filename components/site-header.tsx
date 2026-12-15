@@ -10,6 +10,7 @@ import { ShowWordmark } from "@/components/show/wordmark";
 import { api } from "@/lib/client-api";
 
 const links = [
+  { href: "/live" as const, key: "liveNav" as const },
   { href: "/leaderboard" as const, key: "leaderboard" as const },
   { href: "/history" as const, key: "history" as const },
 ];
@@ -43,18 +44,21 @@ export function SiteHeader() {
           </MarqueeFrame>
         </Link>
         <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label={t.home}>
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-semibold ${
-                pathname === link.href ? "bg-foam text-ink" : "text-muted hover:text-ink"
-              }`}
-            >
-              {t[link.key]}
-            </Link>
-          ))}
+          {links.map((link) => {
+            const current = link.href === "/live" ? pathname.startsWith("/live") : pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={current ? "page" : undefined}
+                className={`rounded-full px-3 py-2 text-sm font-semibold ${
+                  current ? "bg-foam text-ink" : "text-muted hover:text-ink"
+                }`}
+              >
+                {t[link.key]}
+              </Link>
+            );
+          })}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <button

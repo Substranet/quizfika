@@ -26,6 +26,8 @@ export function scoreAnswer(input: {
   isCorrect: boolean;
   elapsedMs: number;
   timed: boolean;
+  /** Length of this question's clock. Defaults to the solo-quiz timer. */
+  timerMs?: number;
 }): ScoreBreakdown {
   const elapsedMs = Math.max(0, Math.round(input.elapsedMs));
   if (!input.isCorrect) {
@@ -36,8 +38,9 @@ export function scoreAnswer(input: {
     return { points: BASE_POINTS[input.difficulty], speedBonus: 0, elapsedMs };
   }
 
-  const capped = Math.min(elapsedMs, TIMER_MS);
-  const remainingRatio = (TIMER_MS - capped) / TIMER_MS;
+  const timerMs = input.timerMs && input.timerMs > 0 ? input.timerMs : TIMER_MS;
+  const capped = Math.min(elapsedMs, timerMs);
+  const remainingRatio = (timerMs - capped) / timerMs;
   const speedBonus = Math.round(MAX_SPEED_BONUS[input.difficulty] * remainingRatio);
   return {
     points: BASE_POINTS[input.difficulty] + speedBonus,
@@ -52,6 +55,7 @@ export function gradeChoice(input: {
   difficulty: Difficulty;
   elapsedMs: number;
   timed: boolean;
+  timerMs?: number;
 }): ScoreBreakdown & { isCorrect: boolean } {
   const isCorrect = input.choice !== null && input.choice === input.correctAnswer;
   return {
@@ -61,6 +65,7 @@ export function gradeChoice(input: {
       isCorrect,
       elapsedMs: input.elapsedMs,
       timed: input.timed,
+      timerMs: input.timerMs,
     }),
   };
 }

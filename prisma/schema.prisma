@@ -19,6 +19,8 @@ model User {
   createdAt    DateTime      @default(now())
   sessions     Session[]
   attempts     QuizAttempt[]
+  quizzes      Quiz[]
+  hostedRooms  Room[]
 }
 
 model Session {
@@ -70,4 +72,110 @@ model QuizAnswer {
 
   @@unique([attemptId, position])
   @@index([attemptId])
+}
+
+// Host-authored quizzes for live rooms. Play snapshots live on RoomQuestion
+// so later edits do not change a game that already started.
+
+model Quiz {
+  id         String     @id @default(cuid())
+  hostId     String
+  host       User       @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  title      String
+  difficulty String     @default("medium")
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  questions  Question[]
+  rooms      Room[]
+
+  @@index([hostId])
+}
+
+model Question {
+  id           String  @id @default(cuid())
+  quizId       String
+  quiz         Quiz    @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  position     Int
+  prompt       String
+  options      Json
+  correctIndex Int
+  timeLimitSec Int?
+
+  @@unique([quizId, position])
+  @@index([quizId])
+}
+
+model Room {
+  id                String         @id @default(cuid())
+  pin               String         @unique
+  hostId            String
+  host              User           @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  quizId            String?
+  quiz              Quiz?          @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  title             String
+  source            String
+  category          String?
+  difficulty        String         @default("medium")
+  status            String         @default("lobby")
+  locked            Boolean        @default(false)
+  currentIndex      Int            @default(-1)
+  defaultTimeSec    Int            @default(20)
+  questionStartedAt DateTime?
+  createdAt         DateTime       @default(now())
+  endedAt           DateTime?
+  questions         RoomQuestion[]
+  players           Player[]
+
+  @@index([hostId, createdAt])
+  @@index([status])
+}
+
+model RoomQuestion {
+  id           String   @id @default(cuid())
+  roomId       String
+  room         Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  position     Int
+  prompt       String
+  options      Json
+  correctIndex Int
+  difficulty   String
+  timeLimitSec Int
+  answers      Answer[]
+
+  @@unique([roomId, position])
+  @@index([roomId])
+}
+
+model Player {
+  id          String   @id @default(cuid())
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  nickname    String
+  nicknameKey String
+  tokenHash   String   @unique
+  score       Int      @default(0)
+  correctCount Int     @default(0)
+  removed     Boolean  @default(false)
+  joinedAt    DateTime @default(now())
+  answers     Answer[]
+
+  @@unique([roomId, nicknameKey])
+  @@index([roomId])
+}
+
+model Answer {
+  id          String       @id @default(cuid())
+  playerId    String
+  player      Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    RoomQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  choiceIndex Int?
+  isCorrect   Boolean      @default(false)
+  points      Int          @default(0)
+  speedBonus  Int          @default(0)
+  elapsedMs   Int          @default(0)
+  answeredAt  DateTime     @default(now())
+
+  @@unique([playerId, questionId])
+  @@index([questionId])
 }
