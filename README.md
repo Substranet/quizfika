@@ -73,8 +73,10 @@ Useful scripts:
 | `DATABASE_URL` | yes | `file:./dev.db` for SQLite, or a `postgresql://` URL |
 | `SEED_ON_BOOT` | no | Set to `true` in Docker to run the demo seed on startup |
 | `NEXT_PUBLIC_SITE_LOCALE` | no | `sv` (default) or `en`. Swedish uses the Swedish bank only. English may call Open Trivia DB. |
+| `SITE_PASSWORD` | no | When set and non-empty, HTTP Basic Auth closes the whole site until you remove it. |
+| `SITE_USER` | no | Optional username for that gate. When unset or empty, any username is accepted. |
 
-See `.env.example`.
+See `.env.example`. With `SITE_PASSWORD` set, every route except `/api/cron/*` asks for the password, and responses include `X-Robots-Tag: noindex`. A missing or wrong password is `401` with the body `Quizfika är inte öppen än.` Clear `SITE_PASSWORD` (or set it to empty) and restart to open the site. `/api/cron/*` is left to its own `CRON_SECRET` check. The Docker health check calls `/api/health` without this password, so a container with the gate on is reported unhealthy.
 
 ## Switch to hosted Postgres
 
@@ -95,6 +97,7 @@ Switching back to SQLite is the same idea: set `DATABASE_URL="file:./dev.db"` an
 2. Create a Postgres database (Neon or Vercel Postgres) and set `DATABASE_URL` to its connection string.
 3. Leave the build command as `npm run build`. The build syncs the Prisma provider and runs `prisma db push` when the URL is Postgres.
 4. Deploy. The demo seed does not run on Vercel unless you execute `npm run db:seed` yourself against that database.
+5. To keep the site closed to the public, set `SITE_PASSWORD`. Remove it when the site should be open.
 
 SQLite is not a fit for Vercel’s filesystem. Use Postgres there.
 
