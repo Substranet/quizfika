@@ -1,0 +1,73 @@
+// Default provider is SQLite. scripts/sync-provider.mjs rewrites the
+// provider field to postgresql when DATABASE_URL is a Postgres URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String?       @unique
+  passwordHash String?
+  name         String
+  isGuest      Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  sessions     Session[]
+  attempts     QuizAttempt[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model QuizAttempt {
+  id                String       @id @default(cuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category          String
+  difficulty        String
+  timed             Boolean      @default(true)
+  status            String       @default("active")
+  source            String
+  questionStartedAt DateTime
+  startedAt         DateTime     @default(now())
+  completedAt       DateTime?
+  score             Int          @default(0)
+  correctCount      Int          @default(0)
+  totalTimeMs       Int          @default(0)
+  questions         QuizAnswer[]
+
+  @@index([userId, completedAt])
+  @@index([status, category, difficulty, score])
+}
+
+model QuizAnswer {
+  id             String      @id @default(cuid())
+  attemptId      String
+  attempt        QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  position       Int
+  prompt         String
+  options        Json
+  correctAnswer  String
+  selectedAnswer String?
+  isCorrect      Boolean?
+  points         Int         @default(0)
+  speedBonus     Int         @default(0)
+  elapsedMs      Int         @default(0)
+  answeredAt     DateTime?
+
+  @@unique([attemptId, position])
+  @@index([attemptId])
+}

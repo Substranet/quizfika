@@ -1,33 +1,32 @@
-FROM python:3.14-slim-trixie as builder
+FROM node:22-bookworm-slim
 
 WORKDIR /app
-
-COPY image_cleanup.py /app/image_cleanup.py
-COPY alembic.ini /app/
-COPY migrations/ /app/migrations/
-COPY pyproject.toml uv.lock /app/
-
-RUN --mount=type=cache,id=s/quizfika-uv-cache-1,target=/root/.cache/uv \
-    uv sync --locked --no-install-project
-
-
-COPY classquiz/ /app/classquiz/
-
-RUN --mount=type=cache,id=s/quizfika-uv-cache-2,target=/root/.cache/uv \
-    uv sync --locked
-
-
-FROM python:3.14-slim-trixie
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+COPY scripts ./scripts
 
-COPY --from=builder /app /app
+ENV DATABASE_URL="file:./dev.db"
+ENV NEXT_TELEMETRY_DISABLED=1
 
-ENV PATH="/app/.venv/bin:$PATH"
+RUN npm ci
 
-CMD ["uvicorn", "classquiz:app", "--host", "0.0.0.0", "--port", "80"]
+COPY . .
+RUN npm run build
+
+ENV NODE_ENV=production
+ENV DATABASE_URL="file:/data/quizfika.db"
+
+RUN mkdir -p /data && chown -R node:node /app /data
+
+USER node
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["sh", "-c", "node scripts/setup-db.mjs && node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3000"]
