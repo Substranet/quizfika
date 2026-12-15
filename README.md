@@ -1,46 +1,122 @@
 # Quizfika
 
-Svensk workplace-quizplattform baserad på [ClassQuiz](https://github.com/mawoka-myblock/ClassQuiz) (MPL-2.0).
+Quizfika is a small trivia break: pick a category and a difficulty, answer ten questions, and land on the leaderboard. The name is a play on Swedish *fika*.
 
-## Vecka 1 – Genomfört
+The app is a Next.js (App Router) project. Scores are checked on the server. Questions come from the [Open Trivia Database](https://opentdb.com) when it answers, and from a bundled bank of 180 questions when it does not.
 
-- **Branding**: Quizfika (navbar, login, newsletter, testimonials, quiztivity)
-- **Svenska**: Komplett översättning i `frontend/src/lib/i18n/locales/sv.json` + svenska som default-språk
-- **Max 10 deltagare**: Gratisrum är begränsade till 10 spelare (backend + frontend)
-- **Veckans quiz**: Enkel sida på `/veckans-quiz`
+The earlier ClassQuiz-based Quizfika is preserved on the [`classquiz-legacy`](https://github.com/Substranet/quizfika/tree/classquiz-legacy) branch and the `classquiz-legacy` tag. This tree is the Next.js app.
 
-## Kom igång lokalt
+## Architecture
 
-```bash
-git clone https://github.com/Substranet/quizfika.git
-cd quizfika
-
-# Generera ny secret
-sed -i "s/TOP_SECRET/$(openssl rand -hex 32)/g" docker-compose.yml
-
-docker compose up -d --build
+```text
+Browser
+  │  category, difficulty, one answer at a time
+  ▼
+Next.js route handlers  (/api/auth/*, /api/quiz/*, /api/leaderboard, /api/history)
+  │  session cookie, Prisma
+  ▼
+SQLite locally  ──or──  Postgres when DATABASE_URL is a postgres URL
 ```
 
-Öppna sedan: http://localhost:8000
+- **UI.** React client pages for the home setup, the quiz, results, the leaderboard, and history. English and Swedish copy lives in `lib/messages.ts`. Dark mode is a class on `<html>`.
+- **Play loop.** `POST /api/quiz/start` builds a ten-question quiz and stores the correct answers. The browser receives one question at a time, without the answer. `POST /api/quiz/[id]/answer` grades that choice, using the server clock for the speed bonus, then returns the next question or marks the quiz complete.
+- **Questions.** `lib/opentdb.ts` calls Open Trivia DB (5 second timeout). HTML entities are decoded. A short or failed response is filled from `data/bank`, which has 12 questions for every category and difficulty.
+- **Accounts.** Email and a bcrypt password, or a guest nickname. The session is a random token in an HTTP-only cookie; only its SHA-256 hash is stored. A guest who creates an account keeps the same user row, so the scores stay.
+- **Scores.** Easy 100, medium 150, hard 200, plus a speed bonus (up to 50 / 75 / 100) when the 20 second timer is on. Untimed games keep the base points only. The client never sends a score.
 
-## Deploya live
+Categories map to Open Trivia DB like this: General knowledge 9, Science & Nature 17, History 23, Sports 21. Entertainment picks one of Books, Film, Music, Television, or Video Games for that quiz.
 
-Det enklaste sättet att få den live är att koppla detta repo till:
+## Project structure
 
-- **Render** (gratis tier)
-- **Railway**
-- **Fly.io**
+```text
+app/                 pages and route handlers
+components/          header, quiz, results, leaderboard, forms
+data/bank/           180 offline questions
+lib/                 scoring, auth, OpenTDB, Prisma helpers
+prisma/              schema, migration, seed
+scripts/             provider switch and database setup
+```
 
-Eller kör `docker compose` på en VPS.
+## Run locally
 
-## Viktiga ändringar
+Requirements: Node.js 22.
 
-- `frontend/src/lib/i18n/locales/sv.json` – svensk översättning
-- `frontend/src/lib/i18n/i18n-service.ts` – svenska som fallback
-- `classquiz/socket_server/__init__.py` – max 10 deltagare
-- `frontend/src/lib/play/join.svelte` – alert vid fullt rum
-- `frontend/src/routes/veckans-quiz/+page.svelte` – Veckans quiz
+```bash
+cp .env.example .env
+npm install
+npm run db:setup
+npm run db:seed
+npm run dev
+```
 
----
+Open [http://localhost:3000](http://localhost:3000).
 
-Baserad på ClassQuiz. Licens: MPL-2.0.
+Demo account after seeding:
+
+- email: `demo@quizfika.app`
+- password: `fika1234`
+
+Useful scripts:
+
+| Script | What it does |
+| --- | --- |
+| `npm test` | Scoring and question-bank tests |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build |
+| `npm run db:migrate` | Create a new SQLite migration while developing |
+| `npm run db:seed` | Upsert the demo account |
+
+## Environment variables
+
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | `file:./dev.db` for SQLite, or a `postgresql://` URL |
+| `SEED_ON_BOOT` | no | Set to `true` in Docker to run the demo seed on startup |
+
+See `.env.example`.
+
+## Switch to hosted Postgres
+
+Change one line, then push the schema:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/quizfika?sslmode=require"
+npm run db:setup
+```
+
+`scripts/sync-provider.mjs` rewrites the Prisma datasource provider to `postgresql` when the URL starts with `postgres://` or `postgresql://`. SQLite migrations are not applied to Postgres; `db:setup` uses `prisma db push` there instead. For a local Postgres, `docker compose up -d` starts one on port 5432 (`quizfika` / `quizfika`).
+
+Switching back to SQLite is the same idea: set `DATABASE_URL="file:./dev.db"` and run `npm run db:setup` again. That rewrites the provider back to `sqlite`.
+
+## Deploy on Vercel
+
+1. Push the repository and import it in Vercel.
+2. Create a Postgres database (Neon or Vercel Postgres) and set `DATABASE_URL` to its connection string.
+3. Leave the build command as `npm run build`. The build syncs the Prisma provider and runs `prisma db push` when the URL is Postgres.
+4. Deploy. The demo seed does not run on Vercel unless you execute `npm run db:seed` yourself against that database.
+
+SQLite is not a fit for Vercel’s filesystem. Use Postgres there.
+
+## Docker
+
+```bash
+docker build -t quizfika .
+docker run --rm -p 3000:3000 -v quizfika-data:/data -e SEED_ON_BOOT=true quizfika
+```
+
+The container listens on port 3000 and stores SQLite at `/data/quizfika.db`. To use Postgres instead, pass `DATABASE_URL` and skip the volume.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover the score formula (including the speed bonus and untimed play), HTML entity decoding, and that every category and difficulty can deal a 10-question local quiz.
+
+## Known limits
+
+- Trivia questions are in English. The interface toggles between Swedish and English.
+- Open Trivia DB allows roughly one request every few seconds from an IP. Extra quizzes fall back to the local bank.
+- Guest scores stay on that guest until they create an account in the same browser. Signing in to a different account does not merge the guest history.
+- Login rate limits are kept in memory, so they reset when the server process restarts and are not shared across multiple instances.

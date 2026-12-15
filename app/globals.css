@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f3eadf;
+  --elev: #fffaf4;
+  --ink: #2c1b12;
+  --muted: #6d5344;
+  --line: #ead8c6;
+  --deep: #3d2415;
+  --caramel: #c46b3a;
+  --foam: #f6e6d4;
+  --good: #1d6b45;
+  --good-bg: #e7f6ee;
+  --bad: #8f2f2f;
+  --bad-bg: #fdeeee;
+  --shadow: 0 18px 40px rgba(61, 36, 21, 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #140f0c;
+  --elev: #241912;
+  --ink: #f6efe6;
+  --muted: #d7c4b4;
+  --line: #3d2e24;
+  --deep: #f3e2d0;
+  --caramel: #e39a62;
+  --foam: #2e231c;
+  --good: #b7e4c7;
+  --good-bg: #1a3326;
+  --bad: #f0b4b4;
+  --bad-bg: #3a2222;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --color-bg: var(--bg);
+  --color-elev: var(--elev);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-deep: var(--deep);
+  --color-caramel: var(--caramel);
+  --color-foam: var(--foam);
+  --color-good: var(--good);
+  --color-goodbg: var(--good-bg);
+  --color-bad: var(--bad);
+  --color-badbg: var(--bad-bg);
+}
+
+body {
+  background:
+    radial-gradient(920px 420px at 0% -10%, color-mix(in srgb, var(--caramel) 26%, transparent), transparent 55%),
+    radial-gradient(680px 360px at 100% 0%, color-mix(in srgb, var(--deep) 10%, transparent), transparent 48%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--caramel) 35%, white);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--caramel);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes pour {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.pour {
+  transform-origin: bottom;
+  animation: pour 700ms ease-out;
+}
